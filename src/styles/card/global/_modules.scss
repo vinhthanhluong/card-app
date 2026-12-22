@@ -1,0 +1,4 @@
+// Libraries (trước đây là @import url(./lib/*.css) trong theme WP)
+@use "../lib/aos";
+@use "../lib/slick";
+@use "../lib/slick-theme";

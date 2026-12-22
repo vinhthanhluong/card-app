@@ -1,0 +1,29 @@
+{
+  "name": "app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "css:card": "sass --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss public/card-cp/css/card.css",
+    "css:card:watch": "sass --watch --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss public/card-cp/css/card.css",
+    "predev": "npm run css:card",
+    "dev": "next dev",
+    "prebuild": "npm run css:card",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "sass": "^1.109.0",
+    "typescript": "^5"
+  }
+}

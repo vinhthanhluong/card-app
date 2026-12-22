@@ -1,0 +1,90 @@
+@use "sass:math";
+/*==========================================================================*/
+/*  Mixins cho giao diện couple-card mới                                     */
+/*==========================================================================*/
+$bp: 768px;
+
+@mixin PC {
+  @media screen and (min-width: #{$bp}) {
+    @content;
+  }
+}
+
+@mixin SP {
+  @media screen and (max-width: #{$bp - 1}) {
+    @content;
+  }
+}
+
+@mixin max-screen($width) {
+  @media screen and (max-width: $width) {
+    @content;
+  }
+}
+
+@mixin min-screen($width) {
+  @media screen and (min-width: $width) {
+    @content;
+  }
+}
+
+@mixin HOVER {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+/* Chỉ chạy animation khi người dùng không bật "giảm chuyển động" */
+@mixin MOTION {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
+
+/* font(size px, line-height, letter-spacing (/1000 em), weight) — '' để bỏ qua */
+@mixin font($size, $line: '', $letter: 0, $weight: '') {
+  font-size: #{$size}px;
+
+  @if $line != '' {
+    line-height: $line;
+  }
+
+  @if $letter != 0 {
+    letter-spacing: #{math.div($letter, 1000)}em;
+  }
+
+  @if $weight != '' {
+    font-weight: $weight;
+  }
+}
+
+/* Người dùng bật "giảm chuyển động" */
+@mixin REDUCED {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+@mixin flexbox() {
+  display: flex;
+}
+
+@mixin align-items($value) {
+  align-items: $value;
+}
+
+@mixin justify-content($value) {
+  justify-content: $value;
+}
+
+/* Giá trị px theo thiết kế 768px (--content-width) → vw khi màn hình nhỏ hơn */
+@function vw($px, $base: 768) {
+  @return math.div($px, $base) * 100vw;
+}
+
+/* Cỡ chữ cố định từ 768px trở lên, nhỏ hơn thì co theo vw */
+@mixin fluid-font($px) {
+  font-size: min(#{$px}px, #{vw($px)});
+}
