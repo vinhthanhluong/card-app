@@ -823,154 +823,6 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   }
 }
 
-/*============================= G I Ọ N G   N Ó I =============================*/
-.love .voices {
-  .list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .item {
-    @include flexbox();
-    @include align-items(flex-end);
-
-    & + .item {
-      margin-top: 20px;
-    }
-
-    /* Tin thứ 2 (của anh) nằm bên phải như khung chat */
-    &:nth-child(even) {
-      flex-direction: row-reverse;
-
-      .avatar {
-        margin: 0 0 0 10px;
-      }
-
-      .bubble {
-        background: $ink;
-        color: $paper;
-        border-radius: 22px 22px 6px 22px;
-      }
-
-      .sub,
-      .time {
-        color: rgba($paper, 0.7);
-      }
-
-      .bar {
-        background: rgba($paper, 0.22);
-      }
-
-      .fill {
-        background: $petal;
-      }
-
-      .play {
-        background: $petal;
-        color: $ink;
-      }
-    }
-  }
-
-  .avatar {
-    flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
-    margin-right: 10px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: $petal;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-  }
-
-  .bubble {
-    width: 82%;
-    padding: 16px 18px 18px;
-    background: $paper;
-    border-radius: 22px 22px 22px 6px;
-    box-shadow: 0 18px 30px -26px rgba($ink, 0.6);
-  }
-
-  .bubble .ttl {
-    @include font(16, 1.4, 0, 600);
-  }
-
-  .sub {
-    color: $mist;
-    @include font(13, 1.5, 0, 400);
-  }
-
-  .player {
-    @include flexbox();
-    @include align-items(center);
-    margin-top: 14px;
-  }
-
-  .play {
-    @include flexbox();
-    @include align-items(center);
-    @include justify-content(center);
-    flex: 0 0 auto;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: $rose;
-    color: $paper;
-
-    svg {
-      width: 18px;
-      height: 18px;
-    }
-  }
-
-  .bar {
-    position: relative;
-    flex: 1 1 auto;
-    height: 4px;
-    margin: 0 12px;
-    border-radius: 4px;
-    background: rgba($ink, 0.12);
-    cursor: pointer;
-    touch-action: none;
-
-    /* vùng chạm lớn hơn thanh hiển thị */
-    &::before {
-      content: "";
-      position: absolute;
-      top: -14px;
-      bottom: -14px;
-      left: 0;
-      right: 0;
-    }
-  }
-
-  .fill {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    border-radius: 4px;
-    background: $rose;
-  }
-
-  .time {
-    flex: 0 0 auto;
-    min-width: 40px;
-    color: $mist;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-    @include font(12, 1, 0, 500);
-  }
-}
-
 /*============================= L Ờ I   N H Ắ N — phong thư =============================*/
 .love .letter {
   position: relative;
@@ -1325,6 +1177,15 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
       &:only-child {
         flex-basis: 70%;
         transform: rotate(-1.5deg);
+      }
+
+      /* lấp kín khung polaroid ở mọi bề rộng (width/height gốc của ảnh không được giữ cứng) */
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 3 / 4;
+        object-fit: cover;
       }
     }
   }
@@ -1822,7 +1683,6 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     .moments .reel,
     .journey .item,
     .notes .item,
-    .voices .item,
     .letter .post {
       transition:
         opacity 0.9s ease,
@@ -1834,15 +1694,6 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
         transform: translateY(32px);
         filter: blur(6px);
       }
-    }
-
-    /* tin nhắn trượt vào từ 2 phía như khung chat */
-    .voices .item:not([data-shown]) {
-      transform: translateX(-28px) scale(0.96);
-    }
-
-    .voices .item:nth-child(even):not([data-shown]) {
-      transform: translateX(28px) scale(0.96);
     }
 
     /* dây thời gian tự kéo dài xuống */

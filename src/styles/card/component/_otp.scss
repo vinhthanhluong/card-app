@@ -115,7 +115,7 @@
 }
 
 /* Trái tim */
-.heart {
+.heart-container .heart {
   width: 120px;
   height: 120px;
   position: absolute;
@@ -138,7 +138,7 @@
   }
 }
 
-.heart.freed {
+.heart-container .heart.freed {
   animation: heartFreeCenter 2s ease forwards;
 }
 
@@ -160,8 +160,8 @@
   }
 }
 
-.heart::before,
-.heart::after {
+.heart-container .heart::before,
+.heart-container .heart::after {
   content: '';
   position: absolute;
   width: 60px;
@@ -170,18 +170,18 @@
   border-radius: 60px 60px 0 0;
 }
 
-.heart.freed::before,
-.heart.freed::after {
+.heart-container .heart.freed::before,
+.heart-container .heart.freed::after {
   background: linear-gradient(135deg, #ff6b9d 0%, #ff1744 100%);
 }
 
-.heart::before {
+.heart-container .heart::before {
   left: 60px;
   transform: rotate(-45deg);
   transform-origin: 0 100%;
 }
 
-.heart::after {
+.heart-container .heart::after {
   left: 0;
   transform: rotate(45deg);
   transform-origin: 100% 100%;

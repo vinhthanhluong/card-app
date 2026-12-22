@@ -12,8 +12,8 @@ export default function Memory({ card }: { card: CoupleCard }) {
   const polaroids = [
     { image: wall[0], rotate: "-3deg", alt: "Memory 1", caption: "Ngày đầu tiên" },
     { image: wall[1], rotate: "2deg", alt: "Memory 2", caption: "Chuyến đi đáng nhớ" },
-    { image: wall[1], rotate: "-2deg", alt: "Memory 3", caption: "Khoảnh khắc hạnh phúc" },
-    { image: wall[2], rotate: "3deg", alt: "Memory 1", caption: "Ngày kỉ niệm" },
+    { image: wall[2], rotate: "-2deg", alt: "Memory 3", caption: "Khoảnh khắc hạnh phúc" },
+    { image: wall[3], rotate: "3deg", alt: "Memory 1", caption: "Ngày kỉ niệm" },
   ];
 
   const timeline = list(acf.memory_rt).filter((itm) => itm.title || itm.desc);

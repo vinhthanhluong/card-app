@@ -62,7 +62,7 @@ public/card-cp/
 ```
 
 Các file JS trong `public/card-cp/js` là bản copy từ theme, đã chỉnh nhẹ để chạy được khi nạp sau khi React render:
-`legacy-init.js` (hàm `onWindowLoad`), `otp.js` (tách từ `otp_card.php`), `common.js`, `page/top.js`, `page/mp3.js`, `page/record.js`, `page/svg.js`.
+`legacy-init.js` (hàm `onWindowLoad`), `otp.js` (tách từ `otp_card.php`), `common.js`, `page/top.js`, `page/mp3.js`, `page/svg.js`.
 
 ## CSS theme 1/2
 

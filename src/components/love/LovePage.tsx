@@ -9,7 +9,6 @@ import Moments from "./Moments";
 import Music from "./Music";
 import Notes from "./Notes";
 import Reveal from "./Reveal";
-import Voices, { type Voice } from "./Voices";
 
 const THEME1_ALBUM: Record<string, keyof CardAcf> = {
   album1: "alb1_loop",
@@ -38,11 +37,6 @@ export default function LovePage({ card }: { card: CoupleCard }) {
   const journey = list(acf.alb4_loop).filter((r) => r.year || r.tit || list(r.image).length);
   const notes = acf.is_memory ? list(acf.memory_rt).filter((n) => n.title || n.desc) : [];
 
-  const voices: Voice[] = [
-    { src: acf.group_audio1?.audio_upload_1 || "", title: acf.group_audio1?.title_audio1, sub: acf.group_audio1?.sub_audio1, avatar: acf.female?.avatar },
-    { src: acf.group_audio2?.audio_upload_2 || "", title: acf.group_audio2?.title_audio2, sub: acf.group_audio2?.sub_audio2, avatar: acf.male?.avatar },
-  ].filter((v) => v.src);
-
   const hasLetter = Boolean(acf.mess_desc1 || acf.mess_desc2);
   const since = parseVnDate(acf["date-love"]);
 
@@ -52,7 +46,6 @@ export default function LovePage({ card }: { card: CoupleCard }) {
       {photos.length ? <Moments photos={photos} /> : null}
       {journey.length ? <Journey rows={journey} /> : null}
       {notes.length ? <Notes items={notes} /> : null}
-      {voices.length ? <Voices voices={voices} /> : null}
       {hasLetter ? <Letter acf={acf} /> : null}
 
       <Ending

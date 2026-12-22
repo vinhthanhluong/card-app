@@ -9,7 +9,6 @@ const TARGETS = [
   ".journey .list",
   ".journey .item",
   ".notes .item",
-  ".voices .item",
   ".letter .post",
 ].map((s) => `.love ${s}`);
 

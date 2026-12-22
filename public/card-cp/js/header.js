@@ -6,7 +6,6 @@ jQuery(document).ready(function () {
   const albumBtn = document.querySelector(".hd-album");
   const mailBtn = document.querySelector(".hd-mail");
   const soundBtn = document.querySelector(".hd-sound");
-  const recordBtn = document.querySelector(".hd-record");
   const soundIcon = document.getElementById("soundIcon");
 
   let isOpen = false;
@@ -57,7 +56,7 @@ jQuery(document).ready(function () {
     toggleBtn.classList.toggle("active");
 
     // Lấy tất cả các nút con đang hiển thị
-    const buttons = [albumBtn, mailBtn, soundBtn, recordBtn].filter(
+    const buttons = [albumBtn, mailBtn, soundBtn].filter(
       (btn) => btn !== null
     );
 

@@ -13,9 +13,6 @@ export type Person = {
   avatar?: WpImage;
 };
 
-export type AudioGroup1 = { audio_upload_1?: string | false; title_audio1?: string; sub_audio1?: string };
-export type AudioGroup2 = { audio_upload_2?: string | false; title_audio2?: string; sub_audio2?: string };
-
 export type TimelineRow = {
   year?: string;
   tit?: string;
@@ -30,10 +27,7 @@ export type CardAcf = {
   male?: Person;
   female?: Person;
   "date-love"?: string;
-  id_record?: string;
   id_music?: string;
-  group_audio1?: AudioGroup1;
-  group_audio2?: AudioGroup2;
   otp_number?: string | number;
   // Album nền
   alb_bg_loop?: WpImage[] | false;

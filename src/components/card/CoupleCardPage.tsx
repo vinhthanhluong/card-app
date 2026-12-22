@@ -24,16 +24,16 @@ export default function CoupleCardPage({ card }: { card: CoupleCard }) {
     `${JS}/lib/infiniteslidev2.min.js`,
     `${JS}/lib/aos.js`,
     `${JS}/lib/interact.min.js`,
-    ...(card.acf.id_music ? ["https://w.soundcloud.com/player/api.js"] : []),
     ...(card.acf.otp_number ? [`${JS}/otp.js`] : []),
     `${JS}/common.js`,
     `${JS}/header.js`,
     `${JS}/page/top.js`,
     `${JS}/page/timeline.js`,
-    `${JS}/page/mp3.js`,
-    `${JS}/page/record.js`,
     `${JS}/page/svg.js`,
   ];
+
+  // Nhạc nạp trong luồng riêng, song song với nhóm trên: không phải xếp hàng sau jQuery/gsap/slick...
+  const musicScripts = card.acf.id_music ? ["https://w.soundcloud.com/player/api.js", `${JS}/page/mp3.js`] : [];
 
   return (
     <div id="wrapper">
@@ -58,7 +58,7 @@ export default function CoupleCardPage({ card }: { card: CoupleCard }) {
         <address>Copyright &copy; LOVE CARD since 2025</address>
       </footer>
 
-      <LegacyScripts scripts={scripts} />
+      <LegacyScripts scripts={scripts} parallel={musicScripts} />
     </div>
   );
 }

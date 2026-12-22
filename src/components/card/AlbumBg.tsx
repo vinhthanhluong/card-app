@@ -1,5 +1,5 @@
 import type { CoupleCard } from "@/lib/wp";
-import { imgUrl, list } from "@/lib/wp";
+import { imgUrl, list, parseVnDate } from "@/lib/wp";
 
 /** lib/component/album_bg_card.php — kéo lên để ẩn (interact.js trong common.js) */
 export default function AlbumBg({ card }: { card: CoupleCard }) {
@@ -10,16 +10,40 @@ export default function AlbumBg({ card }: { card: CoupleCard }) {
   const imgs = list(acf.alb_bg_loop);
   const src = (i: number) => imgUrl(imgs[i]);
   const year = String(acf.alb_bg_year ?? "");
+  const since = parseVnDate(acf["date-love"]);
+  // alb1: năm ưu tiên alb_bg_year, trống thì lấy năm bắt đầu yêu
+  const coverYear = year || (since ? String(since.getFullYear()) : "");
+  const names = [acf.male?.name, acf.female?.name].filter(Boolean).join(" & ");
+  const sinceText = since
+    ? `từ ${String(since.getDate()).padStart(2, "0")}.${String(since.getMonth() + 1).padStart(2, "0")}.${since.getFullYear()}`
+    : "";
 
   return (
-    <div className="album-bg efftype1">
+    <div className={`album-bg efftype1 ${type}`}>
       {type === "bg_alb1" ? (
+        /* Bìa album giấy: ảnh gắn bằng 4 góc dán, năm rất to nằm sau ảnh */
         <div className="alb efftype1-wrap alb1">
           <p className="alb1-tt">Kỉ niệm</p>
-          <p className="alb1-img">
-            <img src={src(0)} className="alb1-ig" alt="Kỉ niệm" />
-          </p>
-          <p className="alb1-year">{year}</p>
+          <div className="alb1-stage">
+            {coverYear ? (
+              <p className="alb1-year" aria-hidden="true">
+                {coverYear}
+              </p>
+            ) : null}
+            <figure className="alb1-photo">
+              <img src={src(0)} alt="" />
+              <span className="alb1-corner tl" />
+              <span className="alb1-corner tr" />
+              <span className="alb1-corner bl" />
+              <span className="alb1-corner br" />
+            </figure>
+          </div>
+          {names || sinceText ? (
+            <p className="alb1-meta">
+              {names ? <span className="alb1-names">{names}</span> : null}
+              {sinceText ? <span className="alb1-since">{sinceText}</span> : null}
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -65,7 +89,7 @@ export default function AlbumBg({ card }: { card: CoupleCard }) {
       ) : null}
 
       <div className="album-bg-ctn">
-        <span>Kéo để tiếp tục</span>
+        <span>{type === "bg_alb1" ? "Kéo lên để mở album" : "Kéo để tiếp tục"}</span>
       </div>
     </div>
   );
