@@ -7,7 +7,7 @@ import { cacheLife, cacheTag } from "next/cache";
 const WP_API_URL = (process.env.WP_API_URL || "https://thuthaotieulong.site").replace(/\/$/, "");
 
 export * from "./acf";
-import type { CardSummary, CardTheme, CoupleCard } from "./acf";
+import { THEME_ALBUM_LAYOUT, type CardSummary, type CardTheme, type CoupleCard } from "./acf";
 
 /* ============================== Fetchers ============================== */
 export async function getCoupleCard(slug: string): Promise<CoupleCard | null> {
@@ -28,6 +28,8 @@ export async function getCoupleCard(slug: string): Promise<CoupleCard | null> {
   const data = (await res.json()) as CoupleCard;
   // get_fields() trả {} khi không có field
   data.acf = data.acf && !Array.isArray(data.acf) ? data.acf : {};
+  const cate = data.terms?.cate ?? "";
+  data.terms = { cate, ...(THEME_ALBUM_LAYOUT[cate] ?? { background_album: "", album: "" }) };
   return data;
 }
 

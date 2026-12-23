@@ -1,4 +1,4 @@
-import { imgUrl, list, parseVnDate, type CardAcf, type CoupleCard, type WpImage } from "@/lib/wp";
+import { imgUrl, list, parseVnDate, type CoupleCard, type WpImage } from "@/lib/wp";
 import Hero from "./Hero";
 import { body, display } from "./fonts";
 import Ending from "./Ending";
@@ -10,17 +10,10 @@ import Music from "./Music";
 import Notes from "./Notes";
 import Reveal from "./Reveal";
 
-const THEME1_ALBUM: Record<string, keyof CardAcf> = {
-  album1: "alb1_loop",
-  album2: "alb2_loop",
-  album3: "alb3_loop",
-};
-
-/** Ảnh cho mục "Khoảnh khắc": album đã chọn trong WP, nếu trống thì lấy album khác có ảnh */
+/** Ảnh cho mục "Khoảnh khắc": alb3_loop, trống thì lấy nhóm ảnh khác đầu tiên có ảnh */
 function pickPhotos(card: CoupleCard): WpImage[] {
-  const { acf, terms } = card;
-  const chosen = THEME1_ALBUM[terms.albums_theme1];
-  const sources = [chosen ? acf[chosen] : undefined, acf.alb_bg_loop, acf.alb1_loop, acf.alb2_loop, acf.alb3_loop, acf.gallery_images];
+  const { acf } = card;
+  const sources = [acf.alb3_loop, acf.alb1_loop, acf.alb2_loop, acf.gallery_images];
   for (const src of sources) {
     const photos = list(src as WpImage[] | false | undefined).filter((p) => imgUrl(p));
     if (photos.length) {

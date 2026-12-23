@@ -63,12 +63,20 @@ export type CoupleCard = {
   site_icon: string;
   terms: {
     cate: string;
-    background_album: string;
-    albums_theme1: string;
-    albums_theme2: string;
+    background_album: string; // "bg_alb1" | "bg_alb2" | "" — cố định theo theme
+    album: string; // "album2" | "album4" | "" — cố định theo theme
   };
   zodiac_labels: { male: string; female: string };
   acf: CardAcf;
+};
+
+/**
+ * Background album + album cố định theo theme (WP không còn taxonomy để chọn).
+ * Theme không có trong bảng (theme3) không có background album / album.
+ */
+export const THEME_ALBUM_LAYOUT: Record<string, Omit<CoupleCard["terms"], "cate">> = {
+  theme1: { background_album: "bg_alb2", album: "album2" },
+  theme2: { background_album: "bg_alb1", album: "album4" },
 };
 
 /* ============================== Helpers ============================== */

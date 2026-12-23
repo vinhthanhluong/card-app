@@ -15,7 +15,7 @@ type Slot = {
   delay?: number;
   before?: string[]; // các div hiệu ứng nằm trước ảnh
   after?: string[]; // các div hiệu ứng nằm sau ảnh
-  afterText?: string; // nội dung text của div after đầu tiên (album3 - abm5)
+  afterText?: string; // nội dung text của div after đầu tiên
   parallax?: boolean; // bọc ảnh trong .abm-parallax
 };
 
@@ -57,31 +57,6 @@ function Box({ className, slots, images }: { className: string; slots: Slot[]; i
 /* ============================== Config các album ============================== */
 const px = { parallax: true };
 
-const ALBUM1 = {
-  box1: [
-    s(0, "abm1", "fade-up", ["eff1"], ["eff2"], px),
-    s(1, "abm2", "fade-up", ["eff1"], ["eff2"], px),
-    s(2, "abm3", "fade-up", ["eff1"], [], px),
-    s(3, "abm4", "fade-up", ["eff1"], ["eff2"], px),
-  ],
-  box2: [
-    s(4, "abm5", "fade-up-left", ["eff1"], ["eff2"], px),
-    s(5, "abm6", "fade-up-right", ["eff1"], ["eff2"], px),
-    s(6, "abm7", "fade-up-left", ["eff1"], [], px),
-    s(7, "abm8", "fade-up-right", ["eff1"], [], px),
-  ],
-  box3: [
-    s(8, "abm9", "fade-up-right", ["eff1"], [], px),
-    s(9, "abm10", "fade-up-left", ["eff1"], [], px),
-    s(10, "abm11", "fade-up-right", ["eff1"], [], px),
-    s(11, "abm12", "fade-up-left", ["eff1"], ["eff2"], px),
-    s(12, "abm13", "fade-up", ["eff1"], ["eff2"], px),
-    s(13, "abm14", "fade-up", ["eff1"], ["eff2"], px),
-    s(14, "abm15", "fade-right", ["eff1"], ["eff2"], px),
-    s(15, "abm16", "fade-left", ["eff1"], ["eff2"], px),
-  ],
-};
-
 const ALBUM2 = {
   box1: [
     s(0, "abm1", "fade-up", ["eff1"], ["eff2"], px),
@@ -101,31 +76,6 @@ const ALBUM2 = {
     s(10, "abm14", "fade-up", ["eff1"], [], px),
     s(11, "abm15", "fade-right", ["eff1"], ["eff2"], px),
     s(12, "abm16", "fade-up", ["eff1"], ["eff2"]), // ảnh cuối không parallax
-  ],
-};
-
-const ALBUM3 = {
-  box1: [
-    s(0, "abm1", "fade-up", ["eff1"], ["eff2"]),
-    s(1, "abm2", "fade-up-right", ["eff1"], [], { delay: 600 }),
-    s(2, "abm3", "fade-left", ["eff1"], ["eff2"], { delay: 900 }),
-    s(3, "abm4", "fade-up", ["eff1"], [], { delay: 1400 }),
-    s(4, "abm5", "fade-up", [], ["eff2"], { delay: 1000, afterText: "11/08/2025" }),
-  ],
-  box3: [
-    s(6, "abm8", "fade-right", ["eff1"]),
-    s(7, "abm9", "fade-down-left", ["eff1"], [], { delay: 600 }),
-    s(8, "abm10", "zoom-in", ["eff1", "eff2"], ["eff3"], { delay: 1700 }),
-    s(9, "abm11", "fade-down-right", ["eff1"], [], { delay: 600 }),
-    s(10, "abm12", "fade-up-left", ["eff1"], ["eff2"], { delay: 900 }),
-  ],
-  box2a: s(11, "abm6", "zoom-out-down"),
-  box2b: s(12, "abm7", "zoom-out-up"),
-  box4: [
-    s(13, "abm13", "fade-left"),
-    s(14, "abm14", "fade-up", [], [], { delay: 300 }),
-    s(15, "abm15", "fade-right", [], [], { delay: 600 }),
-    s(16, "abm16", "fade-up", [], [], { delay: 900 }),
   ],
 };
 
@@ -158,33 +108,16 @@ function AlbumShell({ name, color, children }: { name: string; color: string; ch
   );
 }
 
+/** Album cố định theo theme: theme1 → album2, theme2 → album4 */
 export default function Album({ card }: { card: CoupleCard }) {
   const { acf } = card;
-  const t1 = card.terms.albums_theme1;
-  const t2 = card.terms.albums_theme2;
+  const color = "#fea7af";
 
-  let color = "#fea7af";
-  if (t1 === "album3") color = "#eee";
-  if (t2 === "album4") color = "#fea7af";
-
-  return (
-    <>
-      {t1 === "album1" ? <Album1 images={list(acf.alb1_loop)} color={color} /> : null}
-      {t1 === "album2" ? <Album2 images={list(acf.alb2_loop)} gallery={list(acf.gallery_img_alb2)} color={color} /> : null}
-      {t1 === "album3" ? <Album3 images={list(acf.alb3_loop)} color={color} /> : null}
-      {t2 === "album4" ? <Album4 card={card} color={color} /> : null}
-    </>
-  );
-}
-
-function Album1({ images, color }: { images: WpImage[]; color: string }) {
-  return (
-    <AlbumShell name="album1" color={color}>
-      <Box className="abm-box1" slots={ALBUM1.box1} images={images} />
-      <Box className="abm-box2" slots={ALBUM1.box2} images={images} />
-      <Box className="abm-box3" slots={ALBUM1.box3} images={images} />
-    </AlbumShell>
-  );
+  if (card.terms.album === "album2") {
+    return <Album2 images={list(acf.alb2_loop)} gallery={list(acf.gallery_img_alb2)} color={color} />;
+  }
+  if (card.terms.album === "album4") return <Album4 card={card} color={color} />;
+  return null;
 }
 
 function Album2({ images, gallery, color }: { images: WpImage[]; gallery: WpImage[]; color: string }) {
@@ -204,32 +137,6 @@ function Album2({ images, gallery, color }: { images: WpImage[]; gallery: WpImag
       ) : null}
       <Box className="abm-box3" slots={ALBUM2.box3} images={images} />
       <Box className="abm-box4" slots={ALBUM2.box4} images={images} />
-    </AlbumShell>
-  );
-}
-
-function Album3({ images, color }: { images: WpImage[]; color: string }) {
-  return (
-    <AlbumShell name="album3" color={color}>
-      <Box className="abm-box1" slots={ALBUM3.box1} images={images} />
-      {images[5] ? (
-        <div className="abm-px">
-          <div className="abm-px-bg">
-            <img src={imgUrl(images[5])} alt="ablum" />
-          </div>
-        </div>
-      ) : null}
-      <Box className="abm-box3" slots={ALBUM3.box3} images={images} />
-      {images[11] || images[12] ? (
-        <div className="abm-box2">
-          <SlotView slot={ALBUM3.box2a} images={images} />
-          <p>
-            <span>Kỉ niệm</span>
-          </p>
-          <SlotView slot={ALBUM3.box2b} images={images} />
-        </div>
-      ) : null}
-      <Box className="abm-box4" slots={ALBUM3.box4} images={images} />
     </AlbumShell>
   );
 }

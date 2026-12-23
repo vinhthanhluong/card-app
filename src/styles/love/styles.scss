@@ -1190,44 +1190,124 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     }
   }
 
+  /* mess_loop: slide cuộn ngang — ảnh kế tiếp ló ra ở mép, nút ‹ ›, chấm vị trí (Strip.tsx) */
   .strip {
-    @include flexbox();
+    position: relative;
     margin-top: 36px;
-    padding-bottom: 6px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
 
-    &::-webkit-scrollbar {
-      display: none;
+    .track {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      cursor: grab;
+      user-select: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      &[data-dragging] {
+        cursor: grabbing;
+        scroll-snap-type: none;
+      }
     }
 
     .img {
       flex: 0 0 auto;
-      width: calc((100% - 16px) / 3);
+      /* 2,6 ảnh trên 1 khung → luôn thấy ảnh kế tiếp ló ra để biết là kéo được */
+      width: calc((100% - 16px) / 2.6);
       scroll-snap-align: start;
       overflow: hidden;
       border-radius: 6px;
       border: 1px solid rgba($gold, 0.6);
       background: $petal;
 
-      & + .img {
-        margin-left: 8px;
-      }
-
-      /* ít ảnh thì canh giữa mà vẫn cuộn được từ đầu */
-      &:first-child {
-        margin-left: auto;
-      }
-
-      &:last-child {
-        margin-right: auto;
-      }
-
       img {
+        display: block;
         width: 100%;
+        height: auto;
         aspect-ratio: 3 / 4;
         object-fit: cover;
+        pointer-events: none;
+      }
+    }
+
+    /* chỉ 1-2 ảnh: canh giữa, không cần nút */
+    &:not([data-scrollable]) .track {
+      justify-content: center;
+    }
+
+    .nav {
+      position: absolute;
+      top: calc(50% - 14px);
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid rgba($gold, 0.7);
+      border-radius: 50%;
+      background: rgba($cream, 0.92);
+      box-shadow: 0 4px 14px rgba($wine, 0.12);
+      color: $rose;
+      cursor: pointer;
+      transform: translateY(-50%);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+
+      svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      &.prev {
+        left: -12px;
+      }
+
+      &.next {
+        right: -12px;
+      }
+
+      &:disabled {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $rose;
+        outline-offset: 2px;
+      }
+
+      @include HOVER {
+        transform: translateY(-50%) scale(1.08);
+      }
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+
+      span {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba($gold, 0.45);
+        transition: width 0.3s ease, background-color 0.3s ease;
+
+        &[data-on] {
+          width: 18px;
+          background: $rose;
+        }
       }
     }
   }

@@ -73,20 +73,6 @@ export default function AlbumBg({ card }: { card: CoupleCard }) {
         </div>
       ) : null}
 
-      {type === "bg_alb3" ? (
-        <div className="alb efftype1-wrap alb3">
-          <p className="alb3-tt">Kỉ niệm</p>
-          <p className="alb3-year">{String(acf["date-love"] ?? "").slice(-4)}</p>
-          <div className="alb3-bg">
-            <img src={src(0)} alt="Kỉ niệm" />
-          </div>
-          <div className="alb3-img">
-            {[1, 2, 3].map((i) => (
-              <img src={src(i)} alt="Kỉ niệm" key={i} />
-            ))}
-          </div>
-        </div>
-      ) : null}
 
       <div className="album-bg-ctn">
         <span>{type === "bg_alb1" ? "Kéo lên để mở album" : "Kéo để tiếp tục"}</span>

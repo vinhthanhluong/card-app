@@ -2,6 +2,7 @@ import { list, type CardAcf } from "@/lib/acf";
 import Envelope from "./Envelope";
 import FloatingHearts from "./FloatingHearts";
 import Img from "./Img";
+import Strip from "./Strip";
 
 /** Lời nhắn (mess_*): phong thư niêm phong → lá thư viền vàng. mess_ttl1 / mess_desc* là HTML từ ACF. */
 export default function Letter({ acf }: { acf: CardAcf }) {
@@ -48,15 +49,7 @@ export default function Letter({ acf }: { acf: CardAcf }) {
             );
           })}
 
-          {strip.length ? (
-            <div className="strip">
-              {strip.map((img, i) => (
-                <div className="img" key={i}>
-                  <Img image={img} />
-                </div>
-              ))}
-            </div>
-          ) : null}
+          {strip.length ? <Strip images={strip} /> : null}
         </Envelope>
       </div>
     </section>
