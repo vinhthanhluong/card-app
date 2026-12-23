@@ -5,9 +5,11 @@
     .tpl-main {
         &.theme2 {
             .love-slider {
+                width: min(calc(225 / 375 * 100vw), 320px);
+
                 .lover-slider-img {
                     img {
-                        height: 90vh;
+                        height: min(calc(320px * 4 / 3), 50vh);
                     }
                 }
             }

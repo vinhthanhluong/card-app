@@ -58,7 +58,7 @@ export default function Message({ card }: { card: CoupleCard }) {
           <div className="imess-info">
             <p className="imess-name">{acf.male?.name}</p>
             <div className="imess-heart">
-              <img src="/card-cp/images/line-heart-rate.gif" alt="album" />
+              <img src="/card-cp/images/line-heart-rate.webp" alt="album" />
             </div>
             <p className="imess-name">{acf.female?.name}</p>
             <p className="imess-date">{acf["date-love"]}</p>
