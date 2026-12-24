@@ -10,3 +10,15 @@ window.onWindowLoad = function (fn) {
     window.addEventListener("load", fn);
   }
 };
+
+/*
+ * infiniteslidev2 chỉ chạy slider khi window.loaded = true (đặt trong sự kiện load),
+ * mà sự kiện load đã qua trước khi thư viện được nạp → slider không bao giờ khởi động.
+ */
+if (document.readyState === "complete") {
+  window.loaded = true;
+} else {
+  window.addEventListener("load", function () {
+    window.loaded = true;
+  });
+}

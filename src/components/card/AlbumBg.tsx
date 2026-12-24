@@ -11,8 +11,9 @@ export default function AlbumBg({ card }: { card: CoupleCard }) {
   const src = (i: number) => imgUrl(imgs[i]);
   const year = String(acf.alb_bg_year ?? "");
   const since = parseVnDate(acf["date-love"]);
+  const loveYear = since ? String(since.getFullYear()) : "";
   // alb1: năm ưu tiên alb_bg_year, trống thì lấy năm bắt đầu yêu
-  const coverYear = year || (since ? String(since.getFullYear()) : "");
+  const coverYear = year || loveYear;
   const names = [acf.male?.name, acf.female?.name].filter(Boolean).join(" & ");
   const sinceText = since
     ? `từ ${String(since.getDate()).padStart(2, "0")}.${String(since.getMonth() + 1).padStart(2, "0")}.${since.getFullYear()}`
@@ -51,10 +52,11 @@ export default function AlbumBg({ card }: { card: CoupleCard }) {
         <div className="alb efftype1-wrap alb2">
           <div className="alb2-text">
             <p className="alb2-tt">Kỉ niệm</p>
+            {/* năm bắt đầu yêu (date-love dd/mm/yyyy), tách 2 dòng: 20 / 24 */}
             <p className="alb2-year">
-              {year.substring(0, 2)}
+              {loveYear.substring(0, 2)}
               <br />
-              {year.substring(2)}
+              {loveYear.substring(2)}
             </p>
             <div className="alb2-eff">
               <span className="alb2-eff-img1">

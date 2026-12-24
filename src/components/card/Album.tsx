@@ -1,83 +1,62 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import type { CoupleCard, WpImage } from "@/lib/wp";
-import { imgAlt, imgUrl, list } from "@/lib/wp";
+import { imgAlt, imgUrl, list, parseVnDate } from "@/lib/wp";
 
 /**
  * lib/component/album_card.php
- * Mỗi ô ảnh (Slot) được mô tả bằng config thay vì lặp lại markup như bản PHP.
- * Hiệu ứng: AOS (data-aos), parallax (.abm-parallax) trong common.js, vẽ path SVG trong svg.js.
+ * Hiệu ứng: AOS (data-aos), parallax (.abm-parallax) trong common.js, vẽ path SVG trong svg.js,
+ * dải film (.abm-box2-loop) chạy bằng infiniteslide trong common.js.
  */
 
-type Slot = {
-  i: number; // vị trí ảnh trong repeater/gallery ACF
-  cls: string; // class abmN
-  aos: string;
-  delay?: number;
-  before?: string[]; // các div hiệu ứng nằm trước ảnh
-  after?: string[]; // các div hiệu ứng nằm sau ảnh
-  afterText?: string; // nội dung text của div after đầu tiên
-  parallax?: boolean; // bọc ảnh trong .abm-parallax
-};
+/* ============================== Album2 (theme1): sổ ảnh scrapbook ==============================
+ * Mỗi spread là 1 lưới 12 cột, hàng cao bằng 1 cột (--u). Ảnh đặt theo ô lưới để chồng mép lên nhau
+ * như ảnh dán tay. Xoay bằng thuộc tính `rotate` để không đụng `transform` của AOS và parallax.
+ */
+type Pic = { i: number; c: string; r: string; rot: string; kind?: "polaroid" | "torn"; tape?: "top" | "corners"; plx?: boolean };
 
-/** Rút gọn: s(0, "abm1", "fade-up", ["eff1"], ["eff2"]) → class "abm1-eff1"... */
-function s(i: number, cls: string, aos: string, before: string[] = [], after: string[] = [], extra: Partial<Slot> = {}): Slot {
-  const full = (x: string) => (x.startsWith("abm") ? x : `${cls}-${x}`);
-  return { i, cls, aos, before: before.map(full), after: after.map(full), ...extra };
-}
+const SPREADS: { cls: string; pics: Pic[]; deco?: string[] }[] = [
+  {
+    cls: "a2-s1",
+    deco: ["a2-flower", "a2-plane"],
+    pics: [
+      { i: 0, c: "1 / 8", r: "1 / 10", rot: "-3deg", tape: "top", plx: true },
+      { i: 1, c: "7 / 13", r: "7 / 14", rot: "4deg", tape: "corners", plx: true },
+      { i: 2, c: "1 / 7", r: "14 / 21", rot: "-2deg", tape: "top", plx: true },
+      { i: 3, c: "6 / 13", r: "18 / 27", rot: "2.5deg", tape: "corners", plx: true },
+    ],
+  },
+  {
+    cls: "a2-s2",
+    deco: ["a2-hearts"],
+    pics: [
+      { i: 4, c: "1 / 8", r: "1 / 9", rot: "-1.5deg", kind: "torn", plx: true },
+      { i: 5, c: "7 / 13", r: "5 / 13", rot: "3deg", tape: "top", plx: true },
+      { i: 6, c: "2 / 8", r: "12 / 20", rot: "1.5deg", tape: "corners", plx: true },
+      { i: 7, c: "7 / 13", r: "17 / 24", rot: "-3deg", kind: "torn", plx: true },
+    ],
+  },
+  {
+    cls: "a2-s3",
+    deco: ["a2-bloom"],
+    pics: [
+      { i: 8, c: "1 / 13", r: "1 / 10", rot: "-1deg", tape: "corners", plx: true },
+      { i: 9, c: "1 / 7", r: "11 / 17", rot: "2deg", kind: "torn" },
+      { i: 10, c: "7 / 13", r: "12 / 18", rot: "-2.5deg", tape: "top" },
+      { i: 11, c: "1 / 7", r: "18 / 24", rot: "-1.5deg", tape: "top" },
+      { i: 12, c: "7 / 13", r: "19 / 25", rot: "3deg", kind: "torn" },
+    ],
+  },
+];
 
-function SlotView({ slot, images }: { slot: Slot; images: WpImage[] }) {
-  const image = images[slot.i];
-  if (!image) return null;
-  const img = <img src={imgUrl(image)} alt="ablum" />;
-
+function Photo({ pic, image }: { pic: Pic; image: WpImage }) {
+  const img = <img src={imgUrl(image)} alt={imgAlt(image) || "album"} loading="lazy" />;
+  const style = { "--c": pic.c, "--r": pic.r, "--rot": pic.rot } as CSSProperties;
   return (
-    <div className={`abm-img ${slot.cls}`} data-aos={slot.aos} data-aos-delay={slot.delay}>
-      {slot.before?.map((c) => <div className={c} key={c}></div>)}
-      {slot.parallax ? <div className="abm-parallax">{img}</div> : img}
-      {slot.after?.map((c, idx) => (
-        <div className={c} key={c}>
-          {idx === 0 ? slot.afterText : null}
-        </div>
-      ))}
-    </div>
+    <figure className={`a2-ph a2-${pic.kind ?? "polaroid"}${pic.tape ? ` a2-tape-${pic.tape}` : ""}`} style={style} data-aos="fade-up">
+      <div className="a2-ph-in">{pic.plx ? <div className="abm-parallax">{img}</div> : img}</div>
+    </figure>
   );
 }
-
-function Box({ className, slots, images }: { className: string; slots: Slot[]; images: WpImage[] }) {
-  if (!slots.some((sl) => images[sl.i])) return null;
-  return (
-    <div className={className}>
-      {slots.map((sl) => (
-        <SlotView slot={sl} images={images} key={sl.cls} />
-      ))}
-    </div>
-  );
-}
-
-/* ============================== Config các album ============================== */
-const px = { parallax: true };
-
-const ALBUM2 = {
-  box1: [
-    s(0, "abm1", "fade-up", ["eff1"], ["eff2"], px),
-    s(1, "abm2", "fade-up", ["eff1"], ["eff2"], { ...px, delay: 500 }),
-    s(2, "abm3", "fade-up", ["eff1"], ["eff2"], { ...px, delay: 800 }),
-    s(3, "abm4", "fade-up", ["eff1"], [], { ...px, delay: 1100 }),
-  ],
-  box3: [
-    s(4, "abm8", "fade-up", ["eff1"], ["eff2"], px),
-    s(5, "abm9", "fade-up", ["abm9-eff", "eff1"], ["eff2"], px),
-    s(6, "abm10", "fade-left", ["eff1"], [], px),
-    s(7, "abm11", "fade-up", ["eff1"], [], px),
-  ],
-  box4: [
-    s(8, "abm12", "fade-up", ["eff1"], ["eff2"], px),
-    s(9, "abm13", "fade-up", ["eff1"], ["eff2"], px),
-    s(10, "abm14", "fade-up", ["eff1"], [], px),
-    s(11, "abm15", "fade-right", ["eff1"], ["eff2"], px),
-    s(12, "abm16", "fade-up", ["eff1"], ["eff2"]), // ảnh cuối không parallax
-  ],
-};
 
 /* ============================== Component ============================== */
 function TrackSvg({ color }: { color: string }) {
@@ -110,33 +89,74 @@ function AlbumShell({ name, color, children }: { name: string; color: string; ch
 
 /** Album cố định theo theme: theme1 → album2, theme2 → album4 */
 export default function Album({ card }: { card: CoupleCard }) {
-  const { acf } = card;
   const color = "#fea7af";
 
-  if (card.terms.album === "album2") {
-    return <Album2 images={list(acf.alb2_loop)} gallery={list(acf.gallery_img_alb2)} color={color} />;
-  }
+  if (card.terms.album === "album2") return <Album2 card={card} color={color} />;
   if (card.terms.album === "album4") return <Album4 card={card} color={color} />;
   return null;
 }
 
-function Album2({ images, gallery, color }: { images: WpImage[]; gallery: WpImage[]; color: string }) {
+function Album2({ card, color }: { card: CoupleCard; color: string }) {
+  const { acf } = card;
+  const images = list(acf.alb2_loop);
+  const film = list(acf.gallery_img_alb2);
+  const since = parseVnDate(acf["date-love"]);
+  const names = [acf.male?.name, acf.female?.name].filter(Boolean).join(" & ");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const cover = imgUrl(images[0] ?? film[0]);
+
   return (
     <AlbumShell name="album2" color={color}>
-      <Box className="abm-box1" slots={ALBUM2.box1} images={images} />
-      {gallery.length > 0 ? (
-        <div className="abm-box2" data-aos="fade-up">
-          <div className="abm-box2-loop">
-            {gallery.map((image, i) => (
-              <div className="abm-img" key={i}>
-                <img src={imgUrl(image)} alt={imgAlt(image)} />
+      <header className="a2-cover" data-aos="fade-up">
+        <p className="a2-script">Album của chúng mình</p>
+        {names ? <p className="a2-names">{names}</p> : null}
+        {since ? (
+          <>
+            <p
+              className={`a2-year${cover ? " has-img" : ""}`}
+              style={cover ? ({ "--img": `url("${cover}")` } as CSSProperties) : undefined}
+            >
+              {since.getFullYear()}
+            </p>
+            <p className="a2-since">
+              bắt đầu từ {pad(since.getDate())}.{pad(since.getMonth() + 1)}.{since.getFullYear()}
+            </p>
+          </>
+        ) : null}
+      </header>
+
+      {SPREADS.map((sp, idx) => {
+        const pics = sp.pics.filter((p) => images[p.i]);
+        if (!pics.length) return null;
+        return (
+          <Fragment key={sp.cls}>
+            <section className={`a2-spread ${sp.cls}`}>
+              {sp.deco?.map((d) => <span className={`a2-deco ${d}`} aria-hidden="true" key={d}></span>)}
+              {pics.map((p) => (
+                <Photo pic={p} image={images[p.i]} key={p.i} />
+              ))}
+            </section>
+
+            {/* dải film nằm giữa spread 1 và 2 */}
+            {idx === 0 && film.length > 0 ? (
+              <div className="abm-box2" data-aos="fade-up">
+                <div className="abm-box2-loop">
+                  {film.map((image, i) => (
+                    <div className="a2-frame" key={i}>
+                      <img src={imgUrl(image)} alt={imgAlt(image)} />
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-      <Box className="abm-box3" slots={ALBUM2.box3} images={images} />
-      <Box className="abm-box4" slots={ALBUM2.box4} images={images} />
+            ) : null}
+          </Fragment>
+        );
+      })}
+
+      <footer className="a2-end" data-aos="fade-up">
+        <span className="a2-end-line" aria-hidden="true"></span>
+        <p className="a2-script">và còn nhiều trang nữa</p>
+      </footer>
     </AlbumShell>
   );
 }

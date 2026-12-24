@@ -2,165 +2,133 @@ import type { CSSProperties } from "react";
 import type { CoupleCard } from "@/lib/wp";
 import { imgUrl, list } from "@/lib/wp";
 
-/** lib/component/memory_card.php — logic ở /card-cp/js/page/top.js */
+/**
+ * lib/component/memory_card.php — logic ở /card-cp/js/page/top.js
+ * top.js dùng các id: modalMemory, closeMemory, currentDateMemory (chỉ chứa dd/mm/yyyy),
+ * daysCounterMemory, seasonsCounterMemory, christmasCounterMemory, tetCounterMemory.
+ */
 export default function Memory({ card }: { card: CoupleCard }) {
   const { acf } = card;
   if (!acf.is_memory) return null;
 
   const wall = list(acf.gallery_images);
-  // Giữ nguyên thứ tự ảnh như template PHP (ảnh [1] được dùng 2 lần)
   const polaroids = [
-    { image: wall[0], rotate: "-3deg", alt: "Memory 1", caption: "Ngày đầu tiên" },
-    { image: wall[1], rotate: "2deg", alt: "Memory 2", caption: "Chuyến đi đáng nhớ" },
-    { image: wall[2], rotate: "-2deg", alt: "Memory 3", caption: "Khoảnh khắc hạnh phúc" },
-    { image: wall[3], rotate: "3deg", alt: "Memory 1", caption: "Ngày kỉ niệm" },
+    { image: wall[0], rotate: "-4deg", caption: "Ngày đầu tiên" },
+    { image: wall[1], rotate: "3deg", caption: "Chuyến đi đáng nhớ" },
+    { image: wall[2], rotate: "2deg", caption: "Khoảnh khắc hạnh phúc" },
+    { image: wall[3], rotate: "-3deg", caption: "Ngày kỉ niệm" },
   ];
 
   const timeline = list(acf.memory_rt).filter((itm) => itm.title || itm.desc);
   const stats = acf.memory_r || {};
+  const receipt = [
+    { label: "Tin nhắn", value: stats.number1, id: "messagesCount" },
+    { label: "Ảnh chung", value: stats.number2, id: "photosCount" },
+    { label: "Buổi hẹn", value: stats.number3, id: "datesCount" },
+    { label: "Nụ cười", value: stats.number4 },
+  ].filter((r) => r.value !== undefined && r.value !== null && r.value !== "");
+  const names = [acf.male?.name, acf.female?.name].filter(Boolean).join(" & ");
 
   return (
     <div className="memory-overlay" id="modalMemory">
       <div className="memory-wrap">
-        {/* Close Button */}
-        <div className="memory-close" id="closeMemory">
-          ✕
-        </div>
-        <div className="container">
-          {/* Floating hearts */}
-          <ul className="heart-float">
-            <li>💕</li>
-            <li>💖</li>
-            <li>💗</li>
-            <li>💕</li>
-            <li>💖</li>
-          </ul>
+        <button type="button" className="memory-close" id="closeMemory" aria-label="Đóng">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
 
-          {/* Header */}
+        <div className="container">
           <div className="mheader">
             <h1>Our Love Story</h1>
-            <p>&quot;Mỗi khoảnh khắc bên nhau đều là kỷ niệm đáng trân trọng&quot;</p>
+            <p>Mỗi khoảnh khắc bên nhau đều là kỷ niệm đáng trân trọng</p>
           </div>
 
-          {/* Memory Wall */}
-          <div className="memory-wall section-loading">
+          <div className="memory-wall">
             <div className="polaroid-grid">
               {polaroids.map((p, i) =>
                 p.image ? (
-                  <div className="polaroid" style={{ "--rotate": p.rotate } as CSSProperties} key={i}>
-                    <img src={imgUrl(p.image)} alt={p.alt} />
-                    <div className="polaroid-caption">{p.caption}</div>
-                  </div>
+                  <figure className="polaroid" style={{ "--rotate": p.rotate } as CSSProperties} key={i}>
+                    <img src={imgUrl(p.image)} alt={p.caption} />
+                    <figcaption className="polaroid-caption">{p.caption}</figcaption>
+                  </figure>
                 ) : null,
               )}
             </div>
           </div>
 
-          <div className="mhead">
-            <div className="mdate-display">
-              <span id="currentDateMemory">{acf["date-love"]}</span>
-              <span className="ic">💕</span>
-              <span>Hôm nay</span>
-            </div>
-            <div className="mquote">Chúng Ta Đã Bên Nhau</div>
-          </div>
-
-          {/* Counter */}
+          {/* Số ngày: điểm nhấn của trang */}
           <div className="mcounter">
+            <p className="lead">Chúng mình đã bên nhau</p>
             <div className="num" id="daysCounterMemory">
               0
             </div>
-            <div className="lb">Ngày</div>
+            <p className="lb">ngày</p>
+            <p className="since">
+              kể từ <span id="currentDateMemory">{acf["date-love"]}</span>
+            </p>
           </div>
 
-          {/* Stats Section - Elegant Horizontal */}
-          <div className="mstats">
-            <div className="mstats-row">
-              <div className="item">
-                <span className="ic">🌸</span>
-                <span className="vale" id="seasonsCounterMemory">
-                  0
-                </span>
-                <span className="lb">Mùa</span>
-              </div>
-              <div className="item">
-                <span className="ic">🎄</span>
-                <span className="vale" id="christmasCounterMemory">
-                  0
-                </span>
-                <span className="lb">Giáng Sinh</span>
-              </div>
-              <div className="item">
-                <span className="ic">🎆</span>
-                <span className="vale" id="tetCounterMemory">
-                  0
-                </span>
-                <span className="lb">Tết</span>
-              </div>
-            </div>
-          </div>
+          <ul className="mstats">
+            <li>
+              <span className="vale" id="seasonsCounterMemory">
+                0
+              </span>
+              <span className="lb">mùa đi qua</span>
+            </li>
+            <li>
+              <span className="vale" id="christmasCounterMemory">
+                0
+              </span>
+              <span className="lb">mùa Giáng Sinh</span>
+            </li>
+            <li>
+              <span className="vale" id="tetCounterMemory">
+                0
+              </span>
+              <span className="lb">cái Tết</span>
+            </li>
+          </ul>
 
-          {/* Timeline */}
-          <div className="mtimeline">
-            <div className="head">
-              <div className="ttl">
-                <span>💕</span>
-                <span>Hành Trình Yêu Thương</span>
-                <span>💕</span>
-              </div>
-              <div className="subttl">Những mốc đáng nhớ của chúng ta</div>
-            </div>
-
-            <div className="item-wrap">
-              {timeline.map((itm, i) => (
-                <div className="item" key={i}>
-                  <div className="dot"></div>
-                  <div className="cnt">
-                    <div className="date">
-                      <span dangerouslySetInnerHTML={{ __html: itm.title || "" }} />
-                    </div>
+          {timeline.length > 0 ? (
+            <div className="mtimeline">
+              <h2 className="ttl">Hành trình yêu thương</h2>
+              <ol className="item-wrap">
+                {timeline.map((itm, i) => (
+                  <li className="item" key={i}>
+                    <div className="date" dangerouslySetInnerHTML={{ __html: itm.title || "" }} />
                     <div className="txt" dangerouslySetInnerHTML={{ __html: itm.desc || "" }} />
-                  </div>
-                </div>
-              ))}
+                  </li>
+                ))}
+              </ol>
             </div>
-          </div>
+          ) : null}
 
-          {/* Love Statistics */}
-          <div className="love-stats section-loading">
-            <h2>Thống Kê Tình Yêu</h2>
-            <div className="stats-grid">
-              <div className="stat-card">
-                <div className="stat-icon">💌</div>
-                <span className="stat-number" id="messagesCount">
-                  {stats.number1}
-                </span>
-                <span className="stat-label">Tin Nhắn</span>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon">📸</div>
-                <span className="stat-number" id="photosCount">
-                  {stats.number2}
-                </span>
-                <span className="stat-label">Ảnh Chung</span>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon">🎬</div>
-                <span className="stat-number" id="datesCount">
-                  {stats.number3}
-                </span>
-                <span className="stat-label">Buổi Hẹn</span>
-              </div>
-              <div className="stat-card">
-                <div className="stat-icon">😊</div>
-                <span className="stat-number">{stats.number4}</span>
-                <span className="stat-label">Nụ Cười</span>
+          {/* Hoá đơn tình yêu (memory_r) */}
+          {receipt.length > 0 ? (
+            <div className="love-stats">
+              <div className="receipt">
+                <p className="rc-shop">Hoá đơn yêu thương</p>
+                {names ? <p className="rc-sub">{names}</p> : null}
+                <dl className="rc-rows">
+                  {receipt.map((r) => (
+                    <div className="rc-row" key={r.label}>
+                      <dt>{r.label}</dt>
+                      <dd id={r.id}>{r.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="rc-total">
+                  <span>Tổng cộng</span>
+                  <span>vô giá</span>
+                </div>
+                <p className="rc-thanks">Cảm ơn vì đã luôn ở bên nhau</p>
+                <div className="rc-barcode" aria-hidden="true"></div>
               </div>
             </div>
-          </div>
+          ) : null}
         </div>
       </div>
-      {/* End Memory */}
     </div>
   );
 }

@@ -71,8 +71,10 @@ function MusicPlayer({ card, musicLink }: { card: CoupleCard; musicLink: string 
         quay lại
       </p>
 
+      {/* tim trang trí phủ cả .music-wrapper, không bị .box-music (max 420px) giới hạn */}
+      <DecorativeHearts />
+
       <div className="box-music">
-        <DecorativeHearts />
         <div className="custom-player">
           <div className="music-head">
             <p className="music-eyebrow">Bài hát của chúng mình</p>
