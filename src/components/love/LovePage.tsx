@@ -75,7 +75,7 @@ export default function LovePage({ card }: { card: CoupleCard }) {
         />
 
         <Reveal />
-        {acf.id_music ? <Music url={acf.id_music} /> : null}
+        {acf.id_music ? <Music url={acf.id_music} locked={Boolean(acf.otp_number)} /> : null}
       </main>
 
       {/* OTP dùng chung với theme 1/2: Otp.tsx + /card-cp/js/otp.js + component/_otp.scss (→ otp.css) */}

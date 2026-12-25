@@ -16,8 +16,13 @@ type ScApi = { Widget: ((el: HTMLIFrameElement) => ScWidget) & { Events: Record<
 declare global {
   interface Window {
     SC?: ScApi;
+    /** otp.js đặt true khi nhập đúng mã (kèm sự kiện "card:unlocked" trên document) */
+    __cardUnlocked?: boolean;
   }
 }
+
+/** Nhập đúng mã → chờ chừng này rồi mới bật nhạc (cho hiệu ứng mở khóa chạy xong) */
+const UNLOCK_DELAY = 3000;
 
 const API = "https://w.soundcloud.com/player/api.js";
 let loading: Promise<ScApi> | null = null;
@@ -37,8 +42,9 @@ function loadApi(): Promise<ScApi> {
 /**
  * Nhạc nền SoundCloud (nút đĩa than, quay khi đang phát).
  * Mở thiệp là thử phát ngay; trình duyệt nào chặn tự phát có tiếng thì nhạc bắt đầu ở lần chạm/bấm đầu tiên trên trang.
+ * `locked` (thiệp có mã OTP): không phát gì cho tới khi nhập đúng mã, rồi phát sau UNLOCK_DELAY.
  */
-export default function Music({ url }: { url: string }) {
+export default function Music({ url, locked = false }: { url: string; locked?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const widget = useRef<ScWidget | null>(null);
   const [on, setOn] = useState(false);
@@ -47,6 +53,9 @@ export default function Music({ url }: { url: string }) {
   useEffect(() => {
     let alive = true;
     let started = false;
+    let ready = false;
+    let canPlay = !locked || Boolean(window.__cardUnlocked);
+    let timer = 0;
     const events = ["pointerdown", "keydown", "touchend"] as const;
 
     // Lần tương tác đầu tiên (trừ bấm chính nút nhạc) thì bật nhạc nếu chưa phát được
@@ -56,7 +65,19 @@ export default function Music({ url }: { url: string }) {
       stopKick();
     };
     const stopKick = () => events.forEach((t) => document.removeEventListener(t, kick, true));
-    events.forEach((t) => document.addEventListener(t, kick, true));
+    const startKick = () => events.forEach((t) => document.addEventListener(t, kick, true));
+    if (canPlay) startKick();
+
+    // Thiệp khóa: chỉ bật nhạc sau khi nhập đúng mã
+    const onUnlock = () => {
+      if (canPlay) return;
+      timer = window.setTimeout(() => {
+        canPlay = true;
+        if (ready) widget.current?.play();
+        startKick(); // trình duyệt chặn tự phát → bật ở lần chạm kế tiếp
+      }, UNLOCK_DELAY);
+    };
+    if (!canPlay) document.addEventListener("card:unlocked", onUnlock);
 
     loadApi()
       .then((SC) => {
@@ -64,8 +85,16 @@ export default function Music({ url }: { url: string }) {
         const w = SC.Widget(frame.current);
         widget.current = w;
         const E = SC.Widget.Events;
-        w.bind(E.READY, () => w.play());
+        w.bind(E.READY, () => {
+          ready = true;
+          if (canPlay) w.play();
+        });
         w.bind(E.PLAY, () => {
+          // SoundCloud đôi khi tự phát sau READY dù auto_play=false → chặn khi thiệp còn khóa
+          if (!canPlay) {
+            w.pause();
+            return;
+          }
           started = true;
           setOn(true);
         });
@@ -80,12 +109,14 @@ export default function Music({ url }: { url: string }) {
     return () => {
       alive = false;
       stopKick();
+      clearTimeout(timer);
+      document.removeEventListener("card:unlocked", onUnlock);
       const w = widget.current;
       const E = window.SC?.Widget.Events;
       if (w && E) [E.READY, E.PLAY, E.PAUSE, E.FINISH].forEach((ev) => w.unbind(ev));
       widget.current = null;
     };
-  }, [src]);
+  }, [src, locked]);
 
   return (
     <div className="music" data-on={on}>

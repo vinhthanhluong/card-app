@@ -126,6 +126,9 @@
           let entered = "";
           inputs.forEach(i => entered += i.value);
           if (entered === otpCorrect) {
+            // báo cho phần khác (vd nhạc theme 3) biết thiệp đã mở khóa
+            window.__cardUnlocked = true;
+            document.dispatchEvent(new CustomEvent("card:unlocked"));
             unlockHeart(() => {
               unlockOverlay();
             });
