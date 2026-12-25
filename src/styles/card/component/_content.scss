@@ -303,7 +303,7 @@
       margin: auto 0;
       width: max(min(calc(130 / 768 * 100vw), 130px), 80px);
       height: max(min(calc(130 / 768 * 100vw), 130px), 80px);
-      background: url("/card-cp/images/heart-eff1.gif") center/contain no-repeat;
+      background: url("/card-cp/images/heart-eff1.webp") center/contain no-repeat;
       z-index: -1;
     }
 
@@ -377,6 +377,12 @@
       height: 16px;
       z-index: -1;
       background: center/contain no-repeat;
+    }
+  }
+
+  .icancer {
+    &::before {
+      background-image: url("/card-cp/images/ic-cancer.png");
     }
   }
 

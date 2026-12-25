@@ -17,7 +17,6 @@ export default function CoupleCardPage({ card }: { card: CoupleCard }) {
   const scripts = [
     `${JS}/legacy-init.js`,
     `${JS}/lib/jquery.js`,
-    `${JS}/lib/lightbox.js`,
     `${JS}/lib/slick.min.js`,
     `${JS}/lib/gsap.min.js`,
     `${JS}/lib/ScrollTrigger.min.js`,
