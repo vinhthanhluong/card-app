@@ -1,0 +1,485 @@
+@use "../mixins/basic" as *;
+
+/*==========================================================================
+  THEME 2 — album ảnh cũ, góc dán ảnh, trang giấy album
+  Cùng bộ màu với bg_alb1 (album-bg của theme 2) để mở album ra liền mạch.
+==========================================================================*/
+
+$ink: #4a2c36;
+$rose: #f75673;
+$blush: #f6d6db;
+$mount: #fffdfb;
+$paper: #fbf3ef;
+
+$f-script: "Luxurious Script", cursive;
+$f-num: "Playfair Display", serif;
+$f-body: "EB Garamond", serif;
+
+// sao 4 cánh
+@function sparkle($color) {
+  @return url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='#{$color}' d='M12 0C12.6 6.5 17.5 11.4 24 12C17.5 12.6 12.6 17.5 12 24C11.4 17.5 6.5 12.6 0 12C6.5 11.4 11.4 6.5 12 0Z'/%3E%3C/svg%3E");
+}
+
+/*============================== TRANG CHÍNH: trang giấy album ==============================*/
+// Cùng chất giấy bg2.jpg với album4 và lời nhắn: mở album/lời nhắn ra là liền một cuốn.
+.tpl-main.theme2 {
+  isolation: isolate;
+  background:
+    // quầng hồng phấn sau ảnh, như vệt màu nước trên giấy
+    radial-gradient(ellipse 46% 28% at 50% 38%, rgba(#f7b6c3, 0.85), rgba(#f7b6c3, 0.4) 50%, transparent 80%),
+    radial-gradient(ellipse 80% 46% at 50% 40%, rgba($blush, 0.9), rgba($blush, 0.3) 60%, transparent 85%),
+    // mép giấy hơi ngả màu
+    radial-gradient(ellipse 120% 95% at 50% 45%, transparent 60%, rgba(#b98f86, 0.22) 100%),
+    url("/card-cp/images/message/bg2.jpg") repeat,
+    $paper;
+
+  // nét tim viền hồng vắt ngang sau ảnh (giống tiêu đề "Những khoảnh khắc")
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: min(calc(36 / 375 * 100vw), 60px);
+    z-index: -1;
+    width: min(92%, 520px);
+    aspect-ratio: 900 / 165;
+    translate: -50% 0;
+    pointer-events: none;
+    background: url("/card-cp/images/alb2-eff11.png") center / contain no-repeat;
+    opacity: 0.85;
+  }
+
+  .ilove .ilove-name {
+    color: $ink;
+  }
+}
+
+/*============================== ALBUM 4: timeline ==============================*/
+// timeline.js cần: .timeline-container, .year-sticky, #yearNumber (chữ số cao 80px),
+// .timeline-section[data-year], .section-images .image (+ .animated-img)
+.album4 {
+  --font-family: #{$f-body};
+  --line-x: 46px;
+  background: $paper url("/card-cp/images/message/bg2.jpg") repeat;
+  color: $ink;
+
+  .abm-wimg {
+    position: relative;
+    z-index: 1;
+    padding: 10px 0 0;
+  }
+
+  .a4-head {
+    text-align: center;
+    padding: 10px 20px 0;
+
+    .a4-script {
+      font-family: $f-script;
+      font-size: 56px;
+      line-height: 1.1;
+      color: $rose;
+    }
+
+    .a4-names {
+      font-style: italic;
+      font-size: 18px;
+      opacity: 0.75;
+    }
+  }
+
+  // đường vẽ khi cuộn: cao đúng bằng album (mặc định bị cố định 2950px nên không chạy hết)
+  .svg-container {
+    height: 100%;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .timeline-container {
+    position: relative;
+    margin: 0 auto;
+    padding: 50px 0 40px;
+  }
+
+  // sợi chỉ hồng, 2 đầu là sao nhỏ
+  .timeline-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--line-x) - 1px);
+    width: 2px;
+    background: linear-gradient(180deg, transparent, rgba($rose, 0.55) 4%, rgba($rose, 0.55) 96%, transparent);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      translate: -50% 0;
+      background: sparkle("%23f75673") center / contain no-repeat;
+    }
+
+    &::before {
+      top: -7px;
+    }
+
+    &::after {
+      bottom: -7px;
+    }
+  }
+
+  // năm lớn chạy số, chìm phía sau như năm ở bg_alb1
+  .year-sticky {
+    position: absolute;
+    top: 150px;
+    left: 50%;
+    z-index: 1;
+    width: 200px;
+    height: 80px;
+    margin-left: -100px;
+    font-family: $f-num;
+    font-weight: 700;
+    font-size: 80px;
+    line-height: 1;
+    text-align: center;
+    color: $blush;
+    opacity: 0.6;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+
+  .year-sticky.fixed {
+    position: fixed;
+    top: 50%;
+  }
+
+  .year-sticky.bottom {
+    position: absolute;
+    top: auto;
+  }
+
+  .year-number {
+    display: inline-block;
+  }
+
+  .year-digit {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 80px;
+    overflow: hidden;
+    vertical-align: top;
+  }
+
+  .digit-column {
+    display: flex;
+    flex-direction: column;
+    transition: transform 1.2s cubic-bezier(0.23, 0.06, 0.18, 1);
+
+    span {
+      display: block;
+      height: 80px;
+      line-height: 80px;
+    }
+  }
+
+  .timeline-section {
+    position: relative;
+    margin: 0 0 72px;
+    padding: 0 20px 0 84px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .section-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  // mốc năm: nhãn tròn nằm trên sợi chỉ
+  .section-year {
+    position: absolute;
+    top: 0;
+    left: calc(var(--line-x) - 84px - 28px);
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 1px solid rgba($rose, 0.6);
+    border-radius: 50%;
+    background: $mount;
+    box-shadow: 0 0 0 5px rgba($paper, 0.9);
+    font-family: $f-num;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1;
+    color: $rose;
+  }
+
+  .desc {
+    position: relative;
+  }
+
+  // quầng giấy quanh chữ để năm chìm phía sau không làm rối
+  .section-title,
+  .section-text {
+    text-shadow: 0 0 6px $paper, 0 0 2px $paper;
+  }
+
+  .section-title {
+    margin: 0 0 6px;
+    font-family: $f-script;
+    font-size: 38px;
+    line-height: 1.15;
+    color: $rose;
+  }
+
+  .section-text {
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba($ink, 0.88);
+  }
+
+  .txt {
+    margin: 0;
+    font-family: $f-body;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  /* ---------- ảnh: viền trắng + góc dán ảnh ---------- */
+  .section-images {
+    position: relative;
+    max-width: 247px;
+    min-height: 200px;
+    margin: 0 auto 28px;
+  }
+
+  .image {
+    position: absolute;
+    padding: 6px;
+    background: $mount;
+    box-shadow:
+      0 1px 0 rgba($ink, 0.06),
+      0 16px 30px -16px rgba($ink, 0.5);
+    transform-origin: center;
+    // trạng thái chờ: timeline.js thêm .animated-img khi cuộn tới
+    --tw-translate-y: 50px;
+    --tw-rotate: -15deg;
+    transform: translateY(var(--tw-translate-y)) rotate(var(--tw-rotate));
+    transition: transform 1.6s cubic-bezier(0.18, 0.06, 0.23, 1);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      width: 22px;
+      height: 22px;
+      background: rgba($ink, 0.88);
+      pointer-events: none;
+    }
+
+    &::before {
+      top: -3px;
+      left: -3px;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    &::after {
+      right: -3px;
+      bottom: -3px;
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .image.animated-img {
+    --tw-translate-y: 0px;
+    --tw-rotate: 4deg;
+  }
+
+  // layout-2: 2 ảnh so le
+  .section-images.layout-2 {
+    height: 260px;
+
+    .image:nth-child(1) {
+      top: 0;
+      left: 0;
+      z-index: 2;
+      width: 160px;
+      height: 175px;
+      --tw-rotate: -6deg;
+    }
+
+    .image:nth-child(2) {
+      top: 90px;
+      right: 0;
+      z-index: 1;
+      width: 160px;
+      height: 175px;
+    }
+  }
+
+  // layout-3: 1 lớn + 2 nhỏ
+  .section-images.layout-3 {
+    height: 330px;
+
+    .image:nth-child(1) {
+      top: 70px;
+      left: 10px;
+      z-index: 2;
+      width: 145px;
+      height: 130px;
+      --tw-rotate: -7deg;
+    }
+
+    .image:nth-child(2) {
+      top: 0;
+      right: 0;
+      z-index: 1;
+      width: 135px;
+      height: 155px;
+    }
+
+    .image:nth-child(3) {
+      bottom: 0;
+      left: 50%;
+      z-index: 3;
+      width: 220px;
+      height: 145px;
+      margin-left: -110px;
+      --tw-rotate: -1deg;
+    }
+  }
+
+  // layout-4: lưới 4 ảnh
+  .section-images.layout-4 {
+    height: 370px;
+
+    .image:nth-child(1) {
+      top: 10px;
+      left: 0;
+      z-index: 2;
+      width: 140px;
+      height: 190px;
+      --tw-rotate: -5deg;
+    }
+
+    .image:nth-child(2) {
+      top: 20px;
+      right: 0;
+      z-index: 1;
+      width: 115px;
+      height: 90px;
+    }
+
+    .image:nth-child(3) {
+      bottom: 10px;
+      left: 25px;
+      z-index: 3;
+      width: 115px;
+      height: 100px;
+      --tw-rotate: -9deg;
+    }
+
+    .image:nth-child(4) {
+      bottom: 65px;
+      right: 10px;
+      z-index: 2;
+      width: 155px;
+      height: 135px;
+    }
+  }
+
+  // layout-1: 1 ảnh lớn
+  .section-images.layout-1 {
+    height: 300px;
+
+    .image {
+      top: 10px;
+      left: 57%;
+      z-index: 1;
+      width: 200px;
+      height: 280px;
+      margin-left: -120px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image {
+      transition: none;
+    }
+
+    .digit-column {
+      transition: none;
+    }
+  }
+}
+
+/*============================== MESSAGE theme 2: ảnh rung rinh ==============================*/
+// lắc quanh góc nghiêng --rot, tâm ở mép trên (như ảnh được ghim / dán).
+// Dùng thuộc tính `rotate` nên không đụng `transform` sẵn có.
+@keyframes t2-sway {
+  0%,
+  100% {
+    rotate: calc(var(--rot, 0deg) - var(--sway, 1.6deg));
+  }
+
+  50% {
+    rotate: calc(var(--rot, 0deg) + var(--sway, 1.6deg));
+  }
+}
+
+.imessage:not(.t1) {
+  .imess-fimg img,
+  .imess-img,
+  .imess-img1,
+  .imess-img2 {
+    transform-origin: 50% 0;
+    animation: t2-sway 4.6s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  // ảnh bìa lớn: lắc nhẹ hơn
+  .imess-fimg img {
+    --sway: 1deg;
+    animation-duration: 5.6s;
+  }
+
+  // ảnh có ghim: đung đưa rõ hơn quanh cây ghim
+  .imess-img {
+    --rot: -2deg;
+    --sway: 2.4deg;
+    animation-duration: 4.2s;
+    animation-delay: -1.2s;
+  }
+
+  .imess-img1 {
+    --rot: 2deg;
+    animation-duration: 5s;
+    animation-delay: -2.6s;
+  }
+
+  .imess-img2 {
+    --rot: -1.5deg;
+    animation-duration: 4.4s;
+    animation-delay: -0.5s;
+  }
+}

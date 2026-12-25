@@ -79,11 +79,13 @@ $zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
   transform-origin: 50% 0;
   animation: t1-sway 4.2s ease-in-out infinite;
 
-  // lệch nhịp từng ảnh cho tự nhiên
-  @for $i from 1 through $n {
-    &:nth-of-type(#{$n}n + #{$i}) {
-      animation-duration: 3.6s + $i * 0.45s;
-      animation-delay: -$i * 0.9s;
+  // lệch nhịp từng ảnh cho tự nhiên ($n = 1: ảnh lẻ, tự đặt nhịp riêng)
+  @if $n > 1 {
+    @for $i from 1 through $n {
+      &:nth-of-type(#{$n}n + #{$i}) {
+        animation-duration: 3.6s + $i * 0.45s;
+        animation-delay: -$i * 0.9s;
+      }
     }
   }
 
@@ -752,7 +754,9 @@ $zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     padding: 10px 10px 46px;
     background: $sheet;
     box-shadow: $shadow-photo;
-    rotate: -2deg;
+    --rot: -2deg;
+    @include sway(1);
+    animation-duration: 5.4s;
 
     &::before {
       @include tape(42%, 3deg);
@@ -897,7 +901,10 @@ $zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     float: left;
     width: 44%;
     margin: 4px 16px 12px -30px;
-    rotate: -3deg;
+    --rot: -3deg;
+    @include sway(1);
+    animation-duration: 4.6s;
+    animation-delay: -1.3s;
   }
 
   .lt-pics-r {
@@ -906,13 +913,18 @@ $zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     margin: 4px -8px 12px 16px;
 
     .lt-pic {
-      rotate: 3deg;
+      --rot: 3deg;
+      @include sway(1);
+      animation-duration: 5s;
+      animation-delay: -2.4s;
     }
 
     .lt-pic-2 {
       width: 84%;
       margin: 8px 0 0 auto;
-      rotate: -2deg;
+      --rot: -2deg;
+      animation-duration: 4.2s;
+      animation-delay: -0.7s;
       z-index: 1;
 
       img {

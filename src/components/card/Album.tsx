@@ -164,9 +164,14 @@ function Album2({ card, color }: { card: CoupleCard; color: string }) {
 /** Album4 (theme2): timeline theo năm — logic ở /card-cp/js/page/timeline.js */
 function Album4({ card, color }: { card: CoupleCard; color: string }) {
   const rows = list(card.acf.alb4_loop);
+  const names = [card.acf.male?.name, card.acf.female?.name].filter(Boolean).join(" & ");
 
   return (
     <AlbumShell name="album4" color={color}>
+      <header className="a4-head">
+        <p className="a4-script">Hành trình</p>
+        {names ? <p className="a4-names">{names}</p> : null}
+      </header>
       <div className="timeline-container">
         <div className="timeline-line"></div>
         <div className="year-sticky">
