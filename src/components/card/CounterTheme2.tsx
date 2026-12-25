@@ -13,7 +13,7 @@ export default function CounterTheme2({ card }: { card: CoupleCard }) {
       </div>
       <div className="wrap-postcard">
         <div className="postcard">
-          <div className="stamp">💌</div>
+          <div className="stamp" aria-hidden="true"></div>
           {/* Photo section */}
           <div className="photo-section">
             <div className="photo-frame">
@@ -32,25 +32,25 @@ export default function CounterTheme2({ card }: { card: CoupleCard }) {
             <div className="save-date-text">Save the Date</div>
           </div>
           <div className="counter-info">
-            <div className="counter-title">CHÚNG TA ĐÃ YÊU NHAU</div>
+            <div className="counter-title">Chúng mình đã yêu nhau</div>
             <div className="time-display">
               <div className="time-unit">
                 <div className="time-number" id="days">
                   <span>000</span>
                 </div>
-                <div className="time-label">NGÀY</div>
+                <div className="time-label">ngày</div>
               </div>
               <div className="time-unit">
                 <div className="time-number" id="hours">
                   00
                 </div>
-                <div className="time-label">GIỜ</div>
+                <div className="time-label">giờ</div>
               </div>
               <div className="time-unit">
                 <div className="time-number" id="minutes">
                   00
                 </div>
-                <div className="time-label">PHÚT</div>
+                <div className="time-label">phút</div>
               </div>
             </div>
           </div>
@@ -58,7 +58,7 @@ export default function CounterTheme2({ card }: { card: CoupleCard }) {
           <div className="info-section">
             <div className="names">
               <span>{acf.male?.name}</span>
-              <span className="and">and</span>
+              <span className="and">&amp;</span>
               <span>{acf.female?.name}</span>
             </div>
             <div className="month-title" id="monthTitle">
@@ -67,8 +67,8 @@ export default function CounterTheme2({ card }: { card: CoupleCard }) {
             <div className="calendar">
               <div className="calendar-grid" id="calendar"></div>
             </div>
-            <div className="location">EVERY MOMENT WITH YOU</div>
-            <div className="tagline">is a beautiful memory in the making</div>
+            <div className="location">Mỗi khoảnh khắc bên nhau</div>
+            <div className="tagline">đều là một kỷ niệm đang thành hình</div>
           </div>
         </div>
       </div>

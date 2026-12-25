@@ -93,25 +93,12 @@ jQuery(document).ready(function () {
     function createCalendar() {
       const calendar = document.getElementById("calendar");
       calendar.innerHTML = "";
-      const monthNames = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-      ];
+      const monthNames = Array.from({ length: 12 }, (_, i) => `Tháng ${i + 1}`);
       const month = startDate.getMonth();
       const year = startDate.getFullYear();
       const specialDay = startDate.getDate();
       document.getElementById("monthTitle").textContent = monthNames[month];
-      const dayLabels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+      const dayLabels = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
       dayLabels.forEach((label) => {
         const el = document.createElement("div");
         el.className = "calendar-day-label";
