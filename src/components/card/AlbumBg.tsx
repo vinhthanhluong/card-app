@@ -9,6 +9,11 @@ export default function AlbumBg({ card }: { card: CoupleCard }) {
   const { acf } = card;
   const imgs = list(acf.alb_bg_loop);
   const src = (i: number) => imgUrl(imgs[i]);
+  // alb1 (theme2): ảnh bìa = tấm đầu tiên của timeline alb4_loop
+  const alb4Cover =
+    list(acf.alb4_loop)
+      .flatMap((row) => list(row.image))
+      .find(Boolean) || "";
   const year = String(acf.alb_bg_year ?? "");
   const since = parseVnDate(acf["date-love"]);
   const loveYear = since ? String(since.getFullYear()) : "";
@@ -32,7 +37,7 @@ export default function AlbumBg({ card }: { card: CoupleCard }) {
               </p>
             ) : null}
             <figure className="alb1-photo">
-              <img src={src(0)} alt="" />
+              <img src={alb4Cover} alt="" />
               <span className="alb1-corner tl" />
               <span className="alb1-corner tr" />
               <span className="alb1-corner bl" />

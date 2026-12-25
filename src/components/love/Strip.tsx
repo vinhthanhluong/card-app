@@ -10,18 +10,32 @@ import Img from "./Img";
  */
 export default function Strip({ images }: { images: WpImage[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; left: number; t: number; v: number } | null>(null);
+  const frame = useRef(0);
+  const settle = useRef(0);
   const [index, setIndex] = useState(0);
-  const [edges, setEdges] = useState({ start: true, end: false });
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
 
-  const update = useCallback(() => {
+  const step = () => {
     const el = track.current;
-    if (!el) return;
-    const item = el.firstElementChild as HTMLElement | null;
-    const step = item ? item.offsetWidth + 8 : el.clientWidth;
-    const max = el.scrollWidth - el.clientWidth;
-    setIndex(el.scrollLeft >= max - 2 ? images.length - 1 : Math.round(el.scrollLeft / step));
-    setEdges({ start: el.scrollLeft <= 2, end: el.scrollLeft >= max - 2 });
+    const item = el?.firstElementChild as HTMLElement | null;
+    return item ? item.offsetWidth + 8 : el?.clientWidth || 1;
+  };
+
+  // Đo vị trí tối đa 1 lần / khung hình; state chỉ đổi khi giá trị thật sự đổi → không render lại mỗi sự kiện scroll
+  const update = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const el = track.current;
+      if (!el) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const item = el.firstElementChild as HTMLElement | null;
+      const w = item ? item.offsetWidth + 8 : el.clientWidth || 1;
+      setIndex(el.scrollLeft >= max - 2 ? images.length - 1 : Math.round(el.scrollLeft / w));
+      setAtStart(el.scrollLeft <= 2);
+      setAtEnd(el.scrollLeft >= max - 2);
+    });
   }, [images.length]);
 
   useEffect(() => {
@@ -30,7 +44,11 @@ export default function Strip({ images }: { images: WpImage[] }) {
     if (!el) return;
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(frame.current);
+      clearTimeout(settle.current);
+    };
   }, [update]);
 
   const go = (to: number) => {
@@ -39,25 +57,42 @@ export default function Strip({ images }: { images: WpImage[] }) {
     if (el && item) el.scrollTo({ left: item.offsetLeft - el.offsetLeft, behavior: "smooth" });
   };
 
-  // Kéo bằng chuột (cảm ứng đã có cuộn gốc)
+  // Kéo bằng chuột (cảm ứng dùng cuộn gốc của trình duyệt, vốn đã mượt)
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !track.current) return;
-    drag.current = { x: e.clientX, left: track.current.scrollLeft, moved: false };
-    track.current.dataset.dragging = "";
+    const el = track.current;
+    if (e.pointerType !== "mouse" || e.button !== 0 || !el) return;
+    clearTimeout(settle.current);
+    el.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, left: el.scrollLeft, t: e.timeStamp, v: 0 };
+    el.dataset.dragging = "";
   };
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
-    if (!d || !track.current) return;
-    const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 4) d.moved = true;
-    track.current.scrollLeft = d.left - dx;
-  };
-  const onUp = () => {
     const el = track.current;
-    if (!drag.current || !el) return;
+    if (!d || !el) return;
+    const next = d.left - (e.clientX - d.x);
+    const dt = e.timeStamp - d.t;
+    if (dt > 0) d.v = 0.8 * ((next - el.scrollLeft) / dt) + 0.2 * d.v; // px/ms, làm mượt
+    d.t = e.timeStamp;
+    el.scrollLeft = next;
+  };
+  const onUp = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const el = track.current;
+    if (!d || !el) return;
     drag.current = null;
-    delete el.dataset.dragging;
-    go(Math.round(el.scrollLeft / ((el.firstElementChild as HTMLElement).offsetWidth + 8)));
+    if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+    // quán tính: vuốt nhanh thì trôi thêm, rồi dừng đúng ở 1 ảnh
+    const target = Math.round((el.scrollLeft + d.v * 220) / step());
+    go(target);
+    // giữ tắt snap tới khi cuộn mượt xong, tránh trình duyệt "giật" về ảnh gần nhất
+    const done = () => {
+      clearTimeout(settle.current);
+      el.removeEventListener("scrollend", done);
+      delete el.dataset.dragging;
+    };
+    el.addEventListener("scrollend", done, { once: true });
+    settle.current = window.setTimeout(done, 700);
   };
 
   const scrollable = images.length > 1;
@@ -71,7 +106,7 @@ export default function Strip({ images }: { images: WpImage[] }) {
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerLeave={onUp}
+        onPointerCancel={onUp}
         onDragStart={(e) => e.preventDefault()}
       >
         {images.map((img, i) => (
@@ -83,12 +118,12 @@ export default function Strip({ images }: { images: WpImage[] }) {
 
       {scrollable ? (
         <>
-          <button type="button" className="nav prev" onClick={() => go(index - 1)} disabled={edges.start} aria-label="Ảnh trước">
+          <button type="button" className="nav prev" onClick={() => go(index - 1)} disabled={atStart} aria-label="Ảnh trước">
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
-          <button type="button" className="nav next" onClick={() => go(index + 1)} disabled={edges.end} aria-label="Ảnh sau">
+          <button type="button" className="nav next" onClick={() => go(index + 1)} disabled={atEnd} aria-label="Ảnh sau">
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="M9 5l7 7-7 7" />
             </svg>
