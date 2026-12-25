@@ -1,0 +1,614 @@
+@use "../mixins/basic" as *;
+
+@keyframes album-bg-ctn {
+
+  0%,
+  100% {
+    translate: 0px 0;
+  }
+
+  50% {
+    translate: 0px -7px;
+  }
+}
+
+@keyframes poyoyon3 {
+
+  0%,
+  40% {
+    transform: skew(0deg, 0deg);
+  }
+
+  5% {
+    transform: skew(5deg, 5deg);
+  }
+
+  10% {
+    transform: skew(-4deg, -4deg);
+  }
+
+  15% {
+    transform: skew(3deg, 3deg);
+  }
+
+  20% {
+    transform: skew(-2deg, -2deg);
+  }
+
+  25% {
+    transform: skew(1deg, 1deg);
+  }
+
+  30% {
+    transform: skew(-0.6deg, -0.6deg);
+  }
+
+  35% {
+    transform: skew(0.3deg, 0.3deg);
+  }
+}
+
+.album-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: #fff;
+  width: min(100%, 768px);
+  margin: 0 auto;
+  @include hidden;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+
+  &.active {
+    @include visible;
+  }
+
+  &-ctn {
+    position: absolute;
+    bottom: 30px;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    cursor: pointer;
+    width: fit-content;
+    margin: 0 auto;
+    text-align: center;
+    font-weight: 500;
+    color: #333;
+    text-shadow:
+      0 0 2px #fff,
+      0 0 5px #fff,
+      0 0 10px #fff,
+      0 0 15px #fff,
+      0 0 20px #fff,
+      0 0 30px #fff,
+      0 0 40px #fff,
+      0 0 50px #fff,
+      0 0 60px #fff;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      @include arrow-line(#333, 14, 1px, top);
+      animation: album-bg-ctn 2s linear infinite;
+      filter: drop-shadow(0px 0px 1px #fff);
+    }
+
+    &::before {
+      bottom: calc(100% + 5px);
+    }
+
+    &::after {
+      bottom: calc(100% + 12px);
+    }
+
+    span {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: -20px;
+        left: -20px;
+        right: -20px;
+        bottom: -100px;
+        background-color: transparent;
+        z-index: -1;
+      }
+    }
+  }
+
+  &-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: #000;
+    // opacity: 0.3;
+  }
+}
+
+/*============================= B Ì A   A L B U M   1 =============================*/
+/* Bìa một cuốn album giấy: ảnh gắn bằng 4 góc dán, năm yêu nhau viết rất to nằm phía sau ảnh.
+   Điểm nhấn duy nhất là cặp "năm + ảnh"; còn lại giữ yên. */
+$alb1-ink: #4a2c36;
+$alb1-rose: #f75673;
+$alb1-blush: #f6d6db;
+$alb1-mount: #fffdfb;
+
+.album-bg.bg_alb1 {
+  background: #fbf3ef url("/cards/love/images/message/bg2.jpg") repeat;
+
+  .album-bg-ctn {
+    bottom: max(22px, env(safe-area-inset-bottom));
+    color: $alb1-ink;
+    font-family: "EB Garamond", serif;
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 500;
+    text-shadow: none;
+
+    /* thanh kéo thay cho mũi tên đôi */
+    &::before {
+      bottom: calc(100% + 10px);
+      width: 44px;
+      height: 4px;
+      border: 0;
+      border-radius: 4px;
+      background: rgba($alb1-ink, 0.28);
+      transform: none;
+      filter: none;
+    }
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
+.alb1 {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 24px 20px 96px;
+  text-align: center;
+  color: $alb1-ink;
+
+  /* quầng hồng rất nhẹ sau ảnh */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(ellipse 70% 45% at 50% 52%, rgba($alb1-rose, 0.1), transparent 70%);
+    pointer-events: none;
+  }
+
+  .alb1-tt {
+    margin: 0 0 4px;
+    color: $alb1-rose;
+    font-family: var(--font-luxurious);
+    font-size: clamp(44px, 13vw, 60px);
+    line-height: 1.1;
+  }
+
+  /* khung chứa năm + ảnh */
+  .alb1-stage {
+    --photo-w: min(70vw, 300px, 40vh);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding-top: calc(var(--photo-w) * 0.34);
+  }
+
+  /* năm rất to, nửa trên lộ ra, nửa dưới bị ảnh che */
+  .alb1-year {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 0;
+    margin: 0;
+    color: $alb1-blush;
+    font-family: var(--font-playfair);
+    font-size: calc(var(--photo-w) * 0.62);
+    font-weight: 400;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.02em;
+    line-height: 0.8;
+    user-select: none;
+  }
+
+  .alb1-photo {
+    position: relative;
+    z-index: 1;
+    width: var(--photo-w);
+    margin: 0;
+    padding: 10px;
+    background: $alb1-mount;
+    box-shadow:
+      0 1px 0 rgba($alb1-ink, 0.06),
+      0 22px 40px -22px rgba($alb1-ink, 0.55);
+    transform: rotate(-2deg);
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+    }
+  }
+
+  /* góc dán ảnh kiểu album xưa */
+  .alb1-corner {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background: $alb1-ink;
+    opacity: 0.88;
+
+    &.tl {
+      top: -5px;
+      left: -5px;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
+    &.tr {
+      top: -5px;
+      right: -5px;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+    }
+
+    &.bl {
+      bottom: -5px;
+      left: -5px;
+      clip-path: polygon(0 0, 0 100%, 100% 100%);
+    }
+
+    &.br {
+      right: -5px;
+      bottom: -5px;
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+  }
+
+  .alb1-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 26px 0 0;
+    font-family: "EB Garamond", serif;
+    line-height: 1.3;
+  }
+
+  .alb1-names {
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .alb1-since {
+    color: rgba($alb1-ink, 0.6);
+    font-size: 15px;
+    font-style: italic;
+  }
+}
+
+/* khoảnh khắc duy nhất: ảnh rơi nhẹ vào chỗ khi mở bìa */
+.album-bg.bg_alb1.active .alb1-photo {
+  animation: alb1-settle 0.9s cubic-bezier(0.2, 0.8, 0.25, 1) 0.15s both;
+}
+
+@keyframes alb1-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-7deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(-2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .album-bg.bg_alb1.active .alb1-photo {
+    animation: none;
+  }
+}
+
+.alb2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  height: 100%;
+  padding: 15px;
+  position: relative;
+  z-index: 0;
+
+  .alb2-text {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    width: min(80%, 350px);
+    height: min(calc(300 / 320 * 100vw), 400px);
+    z-index: 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: rgba($color: #f4f0ed, $alpha: 0.4);
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
+      z-index: -1;
+      box-shadow: 0 0 10px rgba($color: #000, $alpha: 0.16);
+    }
+  }
+
+  .alb2-eff-img1 {
+    position: absolute;
+    bottom: -60px;
+    left: -70px;
+    width: 120px;
+    height: 120px;
+    z-index: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      background: url("/cards/love/images/album2-eff7.png") no-repeat center / contain;
+      z-index: -1;
+    }
+
+    img {
+      height: 100%;
+      width: 100%;
+      mask: url("/cards/love/images/album2-eff7.png") no-repeat center / contain;
+      -webkit-mask: url("/cards/love/images/album2-eff7.png") no-repeat center / contain;
+    }
+  }
+
+  .alb2-eff-img2 {
+    position: absolute;
+    top: -60px;
+    right: -70px;
+    width: 120px;
+    height: 120px;
+    z-index: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      background: url("/cards/love/images/album2-eff8.png") no-repeat center / contain;
+      z-index: -1;
+    }
+
+    img {
+      height: 100%;
+      width: 100%;
+      mask: url("/cards/love/images/album2-eff8.png") no-repeat center / contain;
+      -webkit-mask: url("/cards/love/images/album2-eff8.png") no-repeat center / contain;
+    }
+  }
+
+  .alb2-tt {
+    font-size: min(calc(46 / 320 * 100vw), 60px);
+    font-family: var(--font-luxurious);
+    line-height: 1;
+    color: #000;
+  }
+
+  .alb2-year {
+    line-height: 1;
+    font-size: min(calc(90 / 320 * 100vw), 120px);
+    font-family: var(--font-abril);
+    font-weight: 700;
+    color: #000;
+  }
+
+  .alb2-img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+
+    img {
+      position: absolute;
+
+      &:nth-child(1) {
+        top: 0;
+        left: 0;
+        width: 55%;
+        height: 35%;
+      }
+
+      &:nth-child(2) {
+        top: 0;
+        right: 0;
+        width: 55%;
+        height: 35%;
+        z-index: 1;
+        mask: url("/cards/love/images/album2-eff2.png") no-repeat center / 100% 100%;
+        -webkit-mask: url("/cards/love/images/album2-eff2.png") no-repeat center / 100% 100%;
+      }
+
+      &:nth-child(3) {
+        top: 22%;
+        left: 0;
+        right: 0;
+        height: 30%;
+        width: 100%;
+        z-index: 3;
+        mask: url("/cards/love/images/album2-eff3.png") no-repeat center / 100% 100%;
+        -webkit-mask: url("/cards/love/images/album2-eff3.png") no-repeat center / 100% 100%;
+      }
+
+      &:nth-child(4) {
+        top: 46%;
+        left: 0;
+        width: 55%;
+        height: 35%;
+        z-index: 1;
+      }
+
+      &:nth-child(5) {
+        top: 46%;
+        right: 0;
+        width: 55%;
+        height: 35%;
+        z-index: 2;
+        mask: url("/cards/love/images/album2-eff5.png") no-repeat center / 100% 100%;
+        -webkit-mask: url("/cards/love/images/album2-eff5.png") no-repeat center / 100% 100%;
+      }
+
+      &:nth-child(6) {
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 24%;
+        z-index: 3;
+        mask: url("/cards/love/images/album2-eff6.png") no-repeat center / 100% 100%;
+        -webkit-mask: url("/cards/love/images/album2-eff6.png") no-repeat center / 100% 100%;
+      }
+    }
+  }
+}
+
+// album
+.album {
+  --effOpacity: opc 1s linear forwards 1s;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: 999;
+  margin: 0 auto;
+  // overflow: hidden auto;
+  width: min(100%, 768px);
+  @include scrollbar-v();
+  transition: all 0.3s ease;
+  @include hidden;
+
+  &.active {
+    @include visible;
+  }
+
+  .abm-parallax,
+  .abm-parallax2 {
+    overflow: hidden;
+    height: 100%;
+
+    img {
+      scale: 1.1;
+    }
+  }
+
+  .abm-wrap {
+    padding-top: 15px;
+    padding-bottom: 80px;
+    position: relative;
+  }
+
+  .abm-wimg {
+    padding: 60px 30px 0;
+  }
+
+  .abm-close {
+    font-family: "EB Garamond", serif;
+    position: relative;
+    text-transform: capitalize;
+    width: fit-content;
+    padding: 0 5px 10px 20px;
+    font-weight: 600;
+    border-radius: 100px;
+    margin: 0 0 0 15px;
+    font-size: 14px;
+    z-index: 0;
+    opacity: 0.9;
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 0;
+      width: 14px;
+      aspect-ratio: 1;
+      background: url("/cards/love/images/ic-back.png") center/contain no-repeat;
+      filter: brightness(0) invert(0);
+    }
+
+    &:after {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: -15px;
+      right: -5px;
+      bottom: -5px;
+    }
+  }
+
+  .abm-img {
+    max-width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    // pointer-events: none;
+
+    img {
+      width: 100%;
+      max-height: 100%;
+    }
+  }
+}
+
+.svg-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+
+  svg {
+    width: auto;
+    height: 100%;
+  }
+}
+
+.poyoyon3 {
+  animation: poyoyon3 2s infinite;
+}
+
+/* Floating hearts animation */
+@keyframes float-hearts {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.6;
+  }
+
+  50% {
+    transform: translateY(-20px) rotate(10deg);
+    opacity: 1;
+  }
+}

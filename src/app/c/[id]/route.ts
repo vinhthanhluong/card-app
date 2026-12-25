@@ -1,12 +1,13 @@
-import { getCoupleCardSlugById } from "@/lib/wp";
+import { getCardRefById } from "@/cards/shared/wp";
+import { cardPath, isCardType } from "@/cards/registry";
 
-/** Link QR: /c/<id> → 301 sang /couple-card/<slug> (giống custom_qr_redirect trong functions.php) */
+/** Link QR: /c/<id> → 301 sang /<loại thiệp>/<slug> (vd /love/long1) */
 export async function GET(request: Request, { params }: RouteContext<"/c/[id]">) {
   const { id } = await params;
-  const slug = await getCoupleCardSlugById(id);
+  const ref = await getCardRefById(id);
 
-  if (!slug) {
+  if (!ref || !isCardType(ref.type)) {
     return new Response("Not found", { status: 404 });
   }
-  return Response.redirect(new URL(`/couple-card/${slug}`, request.url), 301);
+  return Response.redirect(new URL(cardPath(ref.type, ref.slug), request.url), 301);
 }

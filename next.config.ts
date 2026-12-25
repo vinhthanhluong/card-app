@@ -7,9 +7,14 @@ const nextConfig: NextConfig = {
     // _functions.scss của theme cũ dùng cú pháp if() cũ của Sass
     silenceDeprecations: ["if-function"],
   },
-  // Link cũ /couple_card/<slug> (WP, QR đã in) → URL mới /couple-card/<slug>
+  // Link cũ → URL mới /love/<slug>: /couple_card/<slug> (WP cũ, QR đã in), /couple-card/<slug> (Next trước khi đổi)
   async redirects() {
-    return [{ source: "/couple_card/:slug*", destination: "/couple-card/:slug*", permanent: true }];
+    return [
+      { source: "/couple_card", destination: "/love", permanent: true },
+      { source: "/couple_card/:slug*", destination: "/love/:slug*", permanent: true },
+      { source: "/couple-card", destination: "/love", permanent: true },
+      { source: "/couple-card/:slug*", destination: "/love/:slug*", permanent: true },
+    ];
   },
 };
 

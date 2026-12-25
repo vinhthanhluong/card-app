@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "css:card": "sass --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss:public/card-cp/css/card.css src/styles/card/otp.scss:public/card-cp/css/otp.css",
-    "css:card:watch": "sass --watch --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss:public/card-cp/css/card.css src/styles/card/otp.scss:public/card-cp/css/otp.css",
+    "css:card": "sass --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/cards/love/theme1/styles.scss:public/cards/love/css/theme1.css src/cards/love/theme2/styles.scss:public/cards/love/css/theme2.css src/cards/love/common/otp.scss:public/cards/love/css/otp.css src/cards/love/theme3/styles.scss:public/cards/love/css/theme3.css",
+    "css:card:watch": "sass --watch --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/cards/love/theme1/styles.scss:public/cards/love/css/theme1.css src/cards/love/theme2/styles.scss:public/cards/love/css/theme2.css src/cards/love/common/otp.scss:public/cards/love/css/otp.css src/cards/love/theme3/styles.scss:public/cards/love/css/theme3.css",
     "predev": "npm run css:card",
     "dev": "next dev",
     "prebuild": "npm run css:card",

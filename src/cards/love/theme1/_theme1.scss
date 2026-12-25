@@ -1,0 +1,995 @@
+@use "../common/legacy/scss/mixins/basic" as *;
+
+/*==========================================================================
+  THEME 1 — sổ ảnh scrapbook
+  Dùng chung cho: .album.album2, .memory-overlay, .imessage.t1
+  Ảnh là vật thật dán lên giấy: viền trắng, băng keo giấy, mép xé, xoay nhẹ.
+  Chữ: Abril Fatface cho số (giống năm ở bg_alb2), Allura cho tiêu đề viết tay,
+  EB Garamond cho nội dung.
+==========================================================================*/
+
+$paper: #f7f1ea;
+$sheet: #fffdf9;
+$ink: #2b201d;
+$rose: #f75673;
+$tape: rgba(234, 219, 200, 0.85);
+$film: #231b19;
+
+$f-num: "Abril Fatface", serif;
+$f-hand: "Allura", cursive;
+$f-hand2: "Dancing Script", cursive;
+$f-body: "EB Garamond", serif;
+
+$shadow-photo: 0 1px 2px rgba($ink, 0.16), 0 12px 24px -10px rgba($ink, 0.38);
+
+// mép xé (zigzag không đều) ở cạnh dưới
+$torn-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H60V4L56 8L51 5L47 9L42 4L37 7L33 3L28 8L24 5L19 9L15 4L10 7L6 3L0 8Z'/%3E%3C/svg%3E");
+// răng cưa 2 đầu hoá đơn
+$zig-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' preserveAspectRatio='none'%3E%3Cpath d='M0 6L6 0L12 6Z'/%3E%3C/svg%3E");
+$zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 6' preserveAspectRatio='none'%3E%3Cpath d='M0 0L6 6L12 0Z'/%3E%3C/svg%3E");
+
+@mixin tape($w: 38%, $rot: -4deg) {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: $w;
+  height: 24px;
+  translate: -50% 0;
+  rotate: $rot;
+  background: $tape;
+  box-shadow: 0 1px 2px rgba($ink, 0.08);
+  clip-path: polygon(3% 0, 97% 0, 100% 25%, 97% 50%, 100% 75%, 97% 100%, 3% 100%, 0 75%, 3% 50%, 0 25%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+@mixin torn-bottom {
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+    $torn-edge bottom / 60px 10px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+    $torn-edge bottom / 60px 10px repeat-x;
+}
+
+@mixin film-holes {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, transparent 0 5px, rgba($paper, 0.85) 5px 13px, transparent 13px 18px);
+}
+
+// rung rinh: lắc quanh góc xoay sẵn có (--rot), tâm ở mép trên như ảnh dán băng keo.
+// Dùng thuộc tính `rotate` nên không đụng `transform` của AOS / parallax.
+@keyframes t1-sway {
+  0%,
+  100% {
+    rotate: calc(var(--rot) - var(--sway, 1.4deg));
+  }
+
+  50% {
+    rotate: calc(var(--rot) + var(--sway, 1.4deg));
+  }
+}
+
+@mixin sway($n: 4) {
+  transform-origin: 50% 0;
+  animation: t1-sway 4.2s ease-in-out infinite;
+
+  // lệch nhịp từng ảnh cho tự nhiên ($n = 1: ảnh lẻ, tự đặt nhịp riêng)
+  @if $n > 1 {
+    @for $i from 1 through $n {
+      &:nth-of-type(#{$n}n + #{$i}) {
+        animation-duration: 3.6s + $i * 0.45s;
+        animation-delay: -$i * 0.9s;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/*============================== ALBUM 2 ==============================*/
+.album2 {
+  --u: calc((min(100vw, 768px) - 48px) / 12);
+  --font-family: #{$f-body};
+  background: $paper url("/cards/love/images/message/bg2.jpg") repeat;
+  color: $ink;
+
+  // đường vẽ khi cuộn: cao đúng bằng album (mặc định bị cố định 2950px nên không chạy hết)
+  .svg-container {
+    height: 100%;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .abm-wimg {
+    position: relative;
+    z-index: 1;
+    padding: 28px 24px 0;
+    overflow-x: clip;
+  }
+
+  .a2-script {
+    font-family: $f-hand;
+    color: $rose;
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  // ---- bìa
+  .a2-cover {
+    text-align: center;
+    margin-bottom: 56px;
+
+    .a2-names {
+      font-family: $f-body;
+      font-style: italic;
+      font-size: 18px;
+      margin-top: 6px;
+      opacity: 0.75;
+    }
+
+    .a2-year {
+      font-family: $f-num;
+      font-size: min(36vw, 240px);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+      color: $ink;
+    }
+
+    // năm được lấp bằng ảnh đầu tiên (nếu trình duyệt hỗ trợ background-clip: text)
+    .a2-year.has-img {
+      @supports (background-clip: text) or (-webkit-background-clip: text) {
+        background: var(--img) center 30% / cover no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba($ink, 0.35);
+      }
+    }
+
+    .a2-since {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      margin-top: 10px;
+      opacity: 0.6;
+    }
+  }
+
+  // ---- spread: lưới 12 cột, hàng = 1 cột
+  .a2-spread {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: var(--u);
+    margin-bottom: 56px;
+  }
+
+  .a2-ph {
+    grid-column: var(--c);
+    grid-row: var(--r);
+    rotate: var(--rot);
+    @include sway(5);
+    position: relative;
+    margin: 0;
+    z-index: 1;
+
+    &:nth-of-type(even) {
+      z-index: 2;
+    }
+  }
+
+  .a2-ph-in {
+    height: 100%;
+    overflow: hidden;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .a2-polaroid {
+    background: $sheet;
+    padding: 7px 7px 26px;
+    box-shadow: $shadow-photo;
+  }
+
+  // giấy xé: bóng đổ ở figure, mặt nạ mép xé ở lớp trong để bóng ôm theo mép
+  .a2-torn {
+    filter: drop-shadow(0 8px 10px rgba($ink, 0.22));
+
+    .a2-ph-in {
+      background: $sheet;
+      padding: 7px 7px 16px;
+      @include torn-bottom;
+
+      > * {
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+  }
+
+  .a2-tape-top::before {
+    @include tape;
+  }
+
+  .a2-tape-corners {
+    &::before,
+    &::after {
+      @include tape(64px, -40deg);
+      top: -6px;
+      left: -14px;
+      translate: 0 0;
+    }
+
+    &::after {
+      top: auto;
+      left: auto;
+      bottom: -4px;
+      right: -14px;
+    }
+  }
+
+  // ---- sticker (ít, đúng chỗ trống của lưới)
+  .a2-deco {
+    position: absolute;
+    pointer-events: none;
+    background: center / contain no-repeat;
+  }
+
+  .a2-flower {
+    top: -26px;
+    left: -16px;
+    width: 88px;
+    aspect-ratio: 566 / 557;
+    rotate: -18deg;
+    background-image: url("/cards/love/images/alb2-eff10.png");
+    z-index: 4;
+  }
+
+  .a2-plane {
+    top: calc(var(--u) * 21.6);
+    left: 0;
+    width: 120px;
+    aspect-ratio: 813 / 464;
+    background-image: url("/cards/love/images/alb2-eff06.png");
+  }
+
+  .a2-hearts {
+    top: calc(var(--u) * 0.6);
+    right: 4%;
+    width: 30%;
+    aspect-ratio: 412 / 217;
+    background-image: url("/cards/love/images/alb2-eff08.png");
+  }
+
+  .a2-bloom {
+    top: calc(var(--u) * 8);
+    right: -14px;
+    width: 92px;
+    aspect-ratio: 714 / 715;
+    background-image: url("/cards/love/images/alb2-eff19.png");
+    z-index: 4;
+  }
+
+  // ---- dải film (infiniteslide)
+  .abm-box2 {
+    position: relative;
+    z-index: 2;
+    margin: 0 -34px 64px;
+    padding: 22px 0;
+    background: $film;
+    rotate: -3deg;
+    box-shadow: 0 14px 28px -14px rgba($ink, 0.6);
+
+    &::before {
+      @include film-holes;
+      top: 7px;
+    }
+
+    &::after {
+      @include film-holes;
+      bottom: 7px;
+    }
+
+    .abm-box2-loop {
+      display: flex;
+    }
+  }
+
+  .a2-frame {
+    flex-shrink: 0;
+    width: calc(var(--u) * 5.2);
+    height: calc(var(--u) * 4);
+    margin-right: 8px;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 2px;
+    }
+  }
+
+  // ---- kết
+  .a2-end {
+    text-align: center;
+    padding-bottom: 20px;
+
+    .a2-end-line {
+      display: block;
+      width: 150px;
+      aspect-ratio: 900 / 165;
+      margin: 0 auto 10px;
+      background: url("/cards/love/images/alb2-eff11.png") center / contain no-repeat;
+    }
+
+    .a2-script {
+      font-size: 34px;
+    }
+  }
+}
+
+/*============================== MEMORY ==============================*/
+@keyframes memIn {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.memory-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  background: rgba(30, 20, 18, 0.55);
+  backdrop-filter: blur(6px);
+
+  &.active {
+    display: flex;
+
+    .container {
+      animation: memIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+  }
+
+  .memory-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    height: 90vh;
+    height: 90dvh;
+  }
+
+  .memory-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid rgba($ink, 0.12);
+    border-radius: 50%;
+    background: $sheet;
+    cursor: pointer;
+    transition: rotate 0.3s ease;
+
+    svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: $ink;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+    }
+
+    &:hover {
+      rotate: 90deg;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $rose;
+      outline-offset: 2px;
+    }
+  }
+
+  .container {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    padding: 48px 22px 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 6px;
+    background: $paper url("/cards/love/images/message/bg2.jpg") repeat;
+    color: $ink;
+    --font-family: #{$f-body};
+    font-family: $f-body;
+    @include scrollbar-v();
+  }
+
+  // ---- đầu trang
+  .mheader {
+    text-align: center;
+
+    h1 {
+      font-family: $f-hand;
+      font-weight: 400;
+      font-size: 54px;
+      line-height: 1;
+      color: $rose;
+    }
+
+    p {
+      max-width: 26ch;
+      margin: 10px auto 0;
+      font-style: italic;
+      font-size: 17px;
+      line-height: 1.45;
+      opacity: 0.72;
+    }
+  }
+
+  // ---- tường polaroid
+  .polaroid-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 16px;
+    margin: 36px 0 48px;
+  }
+
+  .polaroid {
+    position: relative;
+    margin: 0;
+    padding: 8px 8px 0;
+    background: $sheet;
+    box-shadow: $shadow-photo;
+    --rot: var(--rotate);
+    rotate: var(--rot);
+    @include sway(4);
+
+    &:nth-child(even) {
+      margin-top: 20px;
+    }
+
+    &::before {
+      @include tape(46%, -3deg);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+  }
+
+  .polaroid-caption {
+    padding: 8px 2px 10px;
+    font-family: $f-hand2;
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: center;
+    color: rgba($ink, 0.8);
+  }
+
+  // ---- số ngày (điểm nhấn)
+  .mcounter {
+    text-align: center;
+    margin-bottom: 30px;
+
+    .lead {
+      font-style: italic;
+      font-size: 18px;
+      opacity: 0.75;
+    }
+
+    .num {
+      font-family: $f-num;
+      font-size: clamp(80px, 27vw, 136px);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lb {
+      font-family: $f-hand;
+      font-size: 42px;
+      line-height: 0.8;
+      color: $rose;
+    }
+
+    .since {
+      margin-top: 12px;
+      font-size: 15px;
+      opacity: 0.65;
+    }
+  }
+
+  .mstats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0 0 52px;
+    padding: 14px 0;
+    list-style: none;
+    border-block: 1px dashed rgba($ink, 0.28);
+
+    li {
+      text-align: center;
+
+      & + li {
+        border-left: 1px dashed rgba($ink, 0.28);
+      }
+    }
+
+    .vale {
+      display: block;
+      font-family: $f-num;
+      font-size: 30px;
+      line-height: 1.1;
+    }
+
+    .lb {
+      display: block;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  }
+
+  // ---- hành trình
+  .mtimeline {
+    margin-bottom: 52px;
+
+    .ttl {
+      font-family: $f-hand;
+      font-weight: 400;
+      font-size: 42px;
+      line-height: 1;
+      color: $rose;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .item-wrap {
+      position: relative;
+      margin: 0;
+      padding: 0 0 0 30px;
+      list-style: none;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        left: 7px;
+        border-left: 1.5px dashed rgba($rose, 0.5);
+      }
+    }
+
+    .item {
+      position: relative;
+
+      & + .item {
+        margin-top: 22px;
+      }
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        left: -30px;
+        width: 16px;
+        height: 16px;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f75673' d='M12 21s-7.5-4.6-9.6-9.2C.8 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.9 3.8 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+      }
+    }
+
+    .date {
+      font-weight: 600;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .txt {
+      margin-top: 2px;
+      font-size: 16px;
+      line-height: 1.55;
+      opacity: 0.8;
+    }
+  }
+
+  // ---- hoá đơn yêu thương
+  .love-stats {
+    display: flex;
+    justify-content: center;
+    padding: 6px 0 10px;
+    filter: drop-shadow(0 10px 14px rgba($ink, 0.22));
+  }
+
+  .receipt {
+    width: min(100%, 300px);
+    padding: 28px 22px 26px;
+    rotate: 1.5deg;
+    background: #fffefb;
+    color: #3a302c;
+    --font-family: "Courier New", ui-monospace, monospace;
+    font-family: var(--font-family);
+    font-size: 14px;
+
+    dt,
+    dd {
+      font-size: 14px;
+    }
+    -webkit-mask:
+      $zig-up top / 12px 6px repeat-x,
+      linear-gradient(#000 0 0) center / 100% calc(100% - 12px) no-repeat,
+      $zig-down bottom / 12px 6px repeat-x;
+    mask:
+      $zig-up top / 12px 6px repeat-x,
+      linear-gradient(#000 0 0) center / 100% calc(100% - 12px) no-repeat,
+      $zig-down bottom / 12px 6px repeat-x;
+
+    .rc-shop {
+      font-weight: 700;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 0.03em;
+    }
+
+    .rc-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      text-align: center;
+      opacity: 0.75;
+    }
+
+    .rc-rows {
+      margin: 16px 0 0;
+      padding: 12px 0;
+      border-top: 1px dashed rgba(#3a302c, 0.45);
+    }
+
+    .rc-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+
+      & + .rc-row {
+        margin-top: 6px;
+      }
+
+      &::before {
+        content: "";
+        order: 1;
+        flex: 1;
+        border-bottom: 1px dotted rgba(#3a302c, 0.5);
+        translate: 0 -3px;
+      }
+
+      dd {
+        order: 2;
+        margin: 0;
+        font-weight: 700;
+      }
+    }
+
+    .rc-total {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-block: 1px dashed rgba(#3a302c, 0.45);
+      font-weight: 700;
+
+      span:last-child {
+        font-family: $f-hand;
+        font-weight: 400;
+        font-size: 32px;
+        line-height: 1;
+        color: $rose;
+        rotate: -4deg;
+      }
+    }
+
+    .rc-thanks {
+      margin-top: 14px;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .rc-barcode {
+      width: 78%;
+      height: 36px;
+      margin: 12px auto 0;
+      background: repeating-linear-gradient(90deg,
+          #3a302c 0 2px,
+          transparent 2px 4px,
+          #3a302c 4px 5px,
+          transparent 5px 8px,
+          #3a302c 8px 11px,
+          transparent 11px 12px,
+          #3a302c 12px 13px,
+          transparent 13px 16px);
+    }
+  }
+}
+
+/*============================== MESSAGE (lá thư) ==============================*/
+.imessage.t1 {
+  --font-family: #{$f-body};
+  background: $paper url("/cards/love/images/message/bg2.jpg") repeat;
+  color: $ink;
+
+  .lt-script {
+    font-family: $f-hand;
+    font-size: 40px;
+    line-height: 1;
+    color: $rose;
+    text-align: center;
+  }
+
+  .lt-cover {
+    position: relative;
+    width: min(76vw, 380px);
+    margin: 30px auto 60px;
+    padding: 10px 10px 46px;
+    background: $sheet;
+    box-shadow: $shadow-photo;
+    --rot: -2deg;
+    @include sway(1);
+    animation-duration: 5.4s;
+
+    &::before {
+      @include tape(42%, 3deg);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+    }
+  }
+
+  // dải film: mỗi khung tự vẽ lỗ film nên khi nối nhau thành 1 dải liền
+  .imess-slider {
+    margin-bottom: 64px;
+
+    .lt-script {
+      margin-bottom: 18px;
+    }
+
+    .infiniteslide_wrap {
+      rotate: -2deg;
+      box-shadow: 0 14px 28px -14px rgba($ink, 0.6);
+      margin: 0 -10px;
+    }
+
+    .imess-slider-loop {
+      gap: 0;
+    }
+  }
+
+  .lt-frame {
+    position: relative;
+    flex-shrink: 0;
+    width: min(38vw, 220px);
+    padding: 22px 4px;
+    background: $film;
+
+    &::before {
+      @include film-holes;
+      top: 7px;
+    }
+
+    &::after {
+      @include film-holes;
+      bottom: 7px;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 2px;
+    }
+  }
+
+  // tờ giấy kẻ dòng: dòng 28px, chữ đặt đúng dòng
+  .lt-paper {
+    --line: 28px;
+    position: relative;
+    max-width: 600px;
+    margin: 0 16px 72px;
+    padding: var(--line) 18px calc(var(--line) * 1.5) 50px;
+    background-color: #fffdf8;
+    background-image:
+      linear-gradient(90deg, transparent 37px, rgba($rose, 0.4) 37px 38px, transparent 38px),
+      repeating-linear-gradient(180deg, transparent 0 calc(var(--line) - 1px), rgba(#5a78aa, 0.16) calc(var(--line) - 1px) var(--line));
+    background-position: 0 0, 0 -3px;
+    box-shadow: $shadow-photo;
+    font-family: $f-body;
+    font-size: 17px;
+    line-height: var(--line);
+
+    @media (min-width: 632px) {
+      margin-inline: auto;
+    }
+
+    &::before {
+      @include tape(90px, -6deg);
+      left: 18%;
+    }
+
+    &::after {
+      @include tape(90px, 5deg);
+      left: 82%;
+    }
+
+    .lt-text :is(p, li, span) {
+      font-family: $f-body;
+      font-size: 17px;
+      line-height: var(--line);
+    }
+
+    p {
+      margin: 0 0 var(--line);
+    }
+  }
+
+  .lt-title {
+    margin: 0;
+    font-family: $f-hand;
+    font-weight: 400;
+    font-size: 46px;
+    line-height: calc(var(--line) * 2);
+    color: $rose;
+  }
+
+  .lt-block {
+    display: flow-root;
+    margin-bottom: var(--line);
+  }
+
+  .lt-text > :last-child {
+    margin-bottom: 0;
+  }
+
+  .lt-pic {
+    position: relative;
+    margin: 0;
+    padding: 6px 6px 0;
+    background: $sheet;
+    box-shadow: $shadow-photo;
+
+    img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+    }
+
+    figcaption {
+      font-family: $f-hand2;
+      font-size: 15px;
+      line-height: var(--line);
+      text-align: center;
+    }
+  }
+
+  .lt-pic-l {
+    float: left;
+    width: 44%;
+    margin: 4px 16px 12px -30px;
+    --rot: -3deg;
+    @include sway(1);
+    animation-duration: 4.6s;
+    animation-delay: -1.3s;
+  }
+
+  .lt-pics-r {
+    float: right;
+    width: 46%;
+    margin: 4px -8px 12px 16px;
+
+    .lt-pic {
+      --rot: 3deg;
+      @include sway(1);
+      animation-duration: 5s;
+      animation-delay: -2.4s;
+    }
+
+    .lt-pic-2 {
+      width: 84%;
+      margin: 8px 0 0 auto;
+      --rot: -2deg;
+      animation-duration: 4.2s;
+      animation-delay: -0.7s;
+      z-index: 1;
+
+      img {
+        aspect-ratio: 1;
+      }
+
+      &:not(:has(figcaption)) {
+        padding-bottom: 6px;
+      }
+    }
+  }
+
+  .lt-sign {
+    font-family: $f-hand;
+    font-size: 36px;
+    line-height: calc(var(--line) * 2);
+    color: $rose;
+    text-align: right;
+  }
+
+  // ---- kết: ảnh parallax mờ dần vào giấy
+  .imess-end {
+    margin-top: 0;
+
+    &::before {
+      background-image: linear-gradient(180deg, rgba($paper, 0) 35%, rgba($paper, 0.9) 80%, $paper 100%);
+    }
+  }
+
+  .lt-end {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 36px;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .lt-end-script {
+    font-family: $f-hand;
+    font-size: 76px;
+    line-height: 1;
+    color: $ink;
+  }
+
+  .lt-end-year {
+    margin-top: 4px;
+    font-family: $f-num;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .memory-overlay.active .container {
+    animation: none;
+  }
+}

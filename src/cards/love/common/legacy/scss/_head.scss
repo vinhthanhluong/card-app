@@ -1,0 +1,13 @@
+/*==========================================================================
+  Khung chung theme 1/2 (bản chuyển từ WP) — phần ĐẦU, đứng trước style riêng của theme.
+  Dùng trong src/cards/love/theme1/styles.scss, theme2/styles.scss
+==========================================================================*/
+@use "./global/base";
+@use "./mixins/basic";
+@use "./global/modules";
+@use "./global/animation";
+@use "./global/setting";
+/*============================= H_E_A_D_E_R =============================*/
+@use "./global/header";
+/*============================= C_O_N_T_E_N_T =============================*/
+@use "./component/content";

@@ -41,5 +41,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# CSS theme 1/2 được build từ src/styles/card (npm run css:card)
-/public/card-cp/css/
+# CSS theme 1/2 + otp build từ src/cards/love (npm run css:card)
+/public/cards/love/css/
