@@ -1,0 +1,123 @@
+/*==========================================================================
+  Slider ảnh trang chính (common/classic/Slider.tsx) — thay slick.
+  .slr-fade: ảnh chồng lên nhau (theme 1) | .slr-slide: dải trượt ngang (theme 2)
+  Ảnh đang hiện: .slr-slide.is-active. Chấm chỉ báo: .slr-dots (nằm trong .ilove-dots).
+==========================================================================*/
+.slr {
+  position: relative;
+  margin-bottom: 30px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  img {
+    display: block;
+  }
+}
+
+.slr-fade {
+  .slr-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: 0;
+
+    &.is-active {
+      opacity: 1;
+      z-index: 1;
+    }
+  }
+}
+
+.slr-list {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.slr-track {
+  display: flex;
+}
+
+.slr-track .slr-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.slr-arrow {
+  position: absolute;
+  top: 50%;
+  display: block;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  transform: translate(0, -50%);
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+  border: none;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+
+  &::before {
+    font-family: "Times New Roman", serif;
+    font-size: 20px;
+    line-height: 1;
+    opacity: 0.75;
+    color: #fff;
+  }
+
+  &:hover::before,
+  &:focus-visible::before {
+    opacity: 1;
+  }
+}
+
+.slr-prev {
+  left: -25px;
+
+  &::before {
+    content: "←";
+  }
+}
+
+.slr-next {
+  right: -25px;
+
+  &::before {
+    content: "→";
+  }
+}
+
+.slr-dots {
+  position: absolute;
+  bottom: -25px;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  text-align: center;
+
+  li {
+    position: relative;
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin: 0 5px;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0;
+  }
+}

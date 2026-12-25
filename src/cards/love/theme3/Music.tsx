@@ -1,43 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { soundCloudEmbed, useSoundCloud } from "../common/soundcloud";
+import { onUnlocked } from "../common/unlock";
 import { IconNote } from "./icons";
-
-/* SoundCloud Widget API (https://w.soundcloud.com/player/api.js) — chỉ khai báo phần đang dùng */
-type ScWidget = {
-  bind: (event: string, cb: () => void) => void;
-  unbind: (event: string) => void;
-  play: () => void;
-  pause: () => void;
-  toggle: () => void;
-  seekTo: (ms: number) => void;
-};
-type ScApi = { Widget: ((el: HTMLIFrameElement) => ScWidget) & { Events: Record<string, string> } };
-declare global {
-  interface Window {
-    SC?: ScApi;
-    /** otp.js đặt true khi nhập đúng mã (kèm sự kiện "card:unlocked" trên document) */
-    __cardUnlocked?: boolean;
-  }
-}
 
 /** Nhập đúng mã → chờ chừng này rồi mới bật nhạc (cho hiệu ứng mở khóa chạy xong) */
 const UNLOCK_DELAY = 3000;
-
-const API = "https://w.soundcloud.com/player/api.js";
-let loading: Promise<ScApi> | null = null;
-function loadApi(): Promise<ScApi> {
-  if (window.SC) return Promise.resolve(window.SC);
-  loading ??= new Promise((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = API;
-    s.async = true;
-    s.onload = () => (window.SC ? resolve(window.SC) : reject(new Error("SC missing")));
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
-  return loading;
-}
 
 /**
  * Nhạc nền SoundCloud (nút đĩa than, quay khi đang phát).
@@ -46,77 +15,39 @@ function loadApi(): Promise<ScApi> {
  */
 export default function Music({ url, locked = false }: { url: string; locked?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const widget = useRef<ScWidget | null>(null);
-  const [on, setOn] = useState(false);
-  const src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&auto_play=false&visual=false&show_artwork=false`;
+  const { playing, play, pause, isPlaying } = useSoundCloud(frame, { loop: true });
+  const [canPlay, setCanPlay] = useState(!locked);
+  const src = soundCloudEmbed(url, "&visual=false&show_artwork=false");
 
+  // Thiệp khóa: chỉ cho phát sau khi nhập đúng mã
   useEffect(() => {
-    let alive = true;
-    let started = false;
-    let ready = false;
-    let canPlay = !locked || Boolean(window.__cardUnlocked);
+    if (!locked) return;
     let timer = 0;
-    const events = ["pointerdown", "keydown", "touchend"] as const;
+    const off = onUnlocked(() => {
+      timer = window.setTimeout(() => setCanPlay(true), UNLOCK_DELAY);
+    });
+    return () => {
+      off();
+      clearTimeout(timer);
+    };
+  }, [locked]);
 
-    // Lần tương tác đầu tiên (trừ bấm chính nút nhạc) thì bật nhạc nếu chưa phát được
+  // Được phát: thử phát ngay; trình duyệt chặn tự phát thì bật ở lần tương tác đầu tiên (trừ bấm chính nút nhạc)
+  useEffect(() => {
+    if (!canPlay) return;
+    play();
+    const events = ["pointerdown", "keydown", "touchend"] as const;
+    const stop = () => events.forEach((t) => document.removeEventListener(t, kick, true));
     const kick = (e: Event) => {
       if ((e.target as Element | null)?.closest?.(".music")) return;
-      if (!started) widget.current?.play();
-      stopKick();
+      if (!isPlaying()) play();
+      stop();
     };
-    const stopKick = () => events.forEach((t) => document.removeEventListener(t, kick, true));
-    const startKick = () => events.forEach((t) => document.addEventListener(t, kick, true));
-    if (canPlay) startKick();
+    events.forEach((t) => document.addEventListener(t, kick, true));
+    return stop;
+  }, [canPlay, play, isPlaying]);
 
-    // Thiệp khóa: chỉ bật nhạc sau khi nhập đúng mã
-    const onUnlock = () => {
-      if (canPlay) return;
-      timer = window.setTimeout(() => {
-        canPlay = true;
-        if (ready) widget.current?.play();
-        startKick(); // trình duyệt chặn tự phát → bật ở lần chạm kế tiếp
-      }, UNLOCK_DELAY);
-    };
-    if (!canPlay) document.addEventListener("card:unlocked", onUnlock);
-
-    loadApi()
-      .then((SC) => {
-        if (!alive || !frame.current) return;
-        const w = SC.Widget(frame.current);
-        widget.current = w;
-        const E = SC.Widget.Events;
-        w.bind(E.READY, () => {
-          ready = true;
-          if (canPlay) w.play();
-        });
-        w.bind(E.PLAY, () => {
-          // SoundCloud đôi khi tự phát sau READY dù auto_play=false → chặn khi thiệp còn khóa
-          if (!canPlay) {
-            w.pause();
-            return;
-          }
-          started = true;
-          setOn(true);
-        });
-        w.bind(E.PAUSE, () => setOn(false));
-        w.bind(E.FINISH, () => {
-          w.seekTo(0);
-          w.play();
-        });
-      })
-      .catch(() => {});
-
-    return () => {
-      alive = false;
-      stopKick();
-      clearTimeout(timer);
-      document.removeEventListener("card:unlocked", onUnlock);
-      const w = widget.current;
-      const E = window.SC?.Widget.Events;
-      if (w && E) [E.READY, E.PLAY, E.PAUSE, E.FINISH].forEach((ev) => w.unbind(ev));
-      widget.current = null;
-    };
-  }, [src, locked]);
+  const on = playing;
 
   return (
     <div className="music" data-on={on}>
@@ -126,7 +57,7 @@ export default function Music({ url, locked = false }: { url: string; locked?: b
         aria-pressed={on}
         aria-label={on ? "Tắt nhạc" : "Bật nhạc"}
         title={on ? "Tắt nhạc" : "Bật nhạc"}
-        onClick={() => widget.current?.toggle()}
+        onClick={() => (on ? pause() : play())}
       >
         <span className="disc" aria-hidden>
           <span className="label">

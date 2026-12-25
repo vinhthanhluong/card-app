@@ -1,6 +1,6 @@
 @charset "UTF-8";
-/* Màn OTP cho theme không dùng khung legacy (theme 3...) → public/cards/love/css/otp.css; theme 1/2 đã có sẵn trong css theme — cùng nguồn component/_otp.scss */
-@use "./legacy/scss/component/otp";
+/* Màn OTP cho theme không dùng khung classic (theme 3...) → public/cards/love/css/otp.css; theme 1/2 đã có sẵn trong css theme — cùng nguồn component/_otp.scss */
+@use "./classic/scss/component/otp";
 
 /* Nền chung mà theme 1/2 có sẵn từ global/_base + _setting (reset, font Montserrat) — chỉ áp trong màn OTP */
 #otp-overlay,

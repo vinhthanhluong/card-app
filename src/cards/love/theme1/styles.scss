@@ -1,7 +1,7 @@
 @charset "UTF-8";
 /* Theme 1 → public/cards/love/css/theme1.css (npm run css:card) */
-@use "../common/legacy/scss/head";
+@use "../common/classic/scss/head";
 @use "./memory";
-@use "../common/legacy/scss/components";
+@use "../common/classic/scss/components";
 @use "./theme1";
-@use "../common/legacy/scss/tail";
+@use "../common/classic/scss/tail";

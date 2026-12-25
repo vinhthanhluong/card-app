@@ -1,4 +1,4 @@
-@use "../common/legacy/scss/mixins/basic" as *;
+@use "../common/classic/scss/mixins/basic" as *;
 
 /*==========================================================================
   THEME 1 — sổ ảnh scrapbook
@@ -63,7 +63,7 @@ $zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
 }
 
 // rung rinh: lắc quanh góc xoay sẵn có (--rot), tâm ở mép trên như ảnh dán băng keo.
-// Dùng thuộc tính `rotate` nên không đụng `transform` của AOS / parallax.
+// Dùng thuộc tính `rotate` nên không đụng `transform` của hiệu ứng hiện dần / parallax.
 @keyframes t1-sway {
   0%,
   100% {
@@ -286,7 +286,7 @@ $zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
     z-index: 4;
   }
 
-  // ---- dải film (infiniteslide)
+  // ---- dải film (Marquee)
   .abm-box2 {
     position: relative;
     z-index: 2;
@@ -788,7 +788,7 @@ $zig-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vie
       margin-bottom: 18px;
     }
 
-    .infiniteslide_wrap {
+    .marquee {
       rotate: -2deg;
       box-shadow: 0 14px 28px -14px rgba($ink, 0.6);
       margin: 0 -10px;

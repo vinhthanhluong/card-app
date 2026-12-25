@@ -1,0 +1,16 @@
+/* Dải chạy ngang liên tục (common/Marquee.tsx) — thay infiniteslide */
+.marquee {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-dur, 40s) linear infinite;
+}
+
+@keyframes marquee {
+  to {
+    transform: translate3d(var(--marquee-shift, -25%), 0, 0);
+  }
+}

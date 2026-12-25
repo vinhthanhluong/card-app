@@ -1,4 +1,4 @@
-@use "../common/legacy/scss/mixins/basic" as *;
+@use "../common/classic/scss/mixins/basic" as *;
 
 /*==========================================================================
   THEME 2 — album ảnh cũ, góc dán ảnh, trang giấy album
@@ -54,7 +54,7 @@ $f-body: "EB Garamond", serif;
 }
 
 /*============================== ALBUM 4: timeline ==============================*/
-// timeline.js cần: .timeline-container, .year-sticky, #yearNumber (chữ số cao 80px),
+// Timeline.tsx cần: .timeline-container, .year-sticky, #yearNumber (chữ số cao 80px),
 // .timeline-section[data-year], .section-images .image (+ .animated-img)
 .album4 {
   --font-family: #{$f-body};
@@ -270,7 +270,7 @@ $f-body: "EB Garamond", serif;
       0 1px 0 rgba($ink, 0.06),
       0 16px 30px -16px rgba($ink, 0.5);
     transform-origin: center;
-    // trạng thái chờ: timeline.js thêm .animated-img khi cuộn tới
+    // trạng thái chờ: Timeline.tsx thêm .animated-img khi cuộn tới
     --tw-translate-y: 50px;
     --tw-rotate: -15deg;
     transform: translateY(var(--tw-translate-y)) rotate(var(--tw-rotate));
@@ -485,7 +485,7 @@ $f-body: "EB Garamond", serif;
 }
 
 /*============================== COUNTER theme 2: tấm thiệp đếm ngày ==============================*/
-// top.js cần: #counterScreen[data-love], #counter2_close_btn, #days, #hours, #minutes, #monthTitle, #calendar
+// markup: theme2/Counter.tsx
 .counter-screen {
   --font-family: #{$f-body};
   position: absolute;

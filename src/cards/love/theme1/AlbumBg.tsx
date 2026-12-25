@@ -1,6 +1,6 @@
 import { imgUrl, list, parseVnDate } from "@/cards/shared/acf";
 import type { LoveCard } from "../types";
-import AlbumBgShell from "../common/legacy/AlbumBgShell";
+import AlbumBgShell from "../common/classic/AlbumBgShell";
 
 /** Bìa album theme 1 (bg_alb2): năm bắt đầu yêu + 6 ảnh alb_bg_loop + 2 ảnh trang trí */
 export default function AlbumBg({ card }: { card: LoveCard }) {

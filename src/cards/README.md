@@ -11,19 +11,25 @@ src/cards/
     api.ts             lấy dữ liệu WP: post type `love`, taxonomy theme `love_theme`
     types.ts           kiểu ACF của thiệp love
     themes.tsx         bảng theme → component (import động: mỗi trang chỉ nạp theme đang dùng)
-    common/            dùng chung các theme love: OTP, script loader
-      legacy/          khung trang theme 1/2 (bản chuyển từ WP, chạy jQuery) + scss chung của 2 theme
-    theme1/ theme2/ theme3/   phần riêng từng theme: component + style (+ script)
+    common/            dùng chung mọi theme love (React, không jQuery):
+      Otp.tsx / OtpLock.tsx    màn khoá OTP (OtpLock = kèm css, cho theme ngoài khung classic)
+      soundcloud.ts            hook điều khiển nhạc SoundCloud (useSoundCloud)
+      Marquee.tsx              dải ảnh chạy ngang liên tục
+      unlock.ts, scrollLock.ts tín hiệu "đã mở khoá", khoá cuộn trang
+      classic/         khung trang chung của theme 1/2: header + menu, slider, nhạc, panel album / lời nhắn,
+                       bìa album kéo lên, state các panel (panels.tsx) + scss chung của 2 theme
+    theme1/ theme2/ theme3/   phần riêng từng theme: component + style
     archive/           trang quản lý danh sách /love
 ```
 
-Asset tĩnh: `public/cards/<type>/` (love: css build ra, js, images, fonts).
+Asset tĩnh: `public/cards/<type>/` (love: css build ra, images).
 
 CSS mỗi theme build riêng bằng Sass (`npm run css:card`, tự chạy trước `dev`/`build`)
 → `public/cards/love/css/<theme>.css`, gắn bằng `<link>` trong theme đó → trang chỉ tải CSS của đúng theme.
 
 ## Thêm theme love (vd theme4)
-1. Tạo `love/theme4/index.tsx` (+ `styles.scss`). Phần dùng chung lấy từ `love/common` (vd `<OtpLock>`).
+1. Tạo `love/theme4/index.tsx` (+ `styles.scss`). Phần dùng chung lấy từ `love/common`
+   (vd `<OtpLock>`, `useSoundCloud`, `<Marquee>`), hoặc dựng trên khung `common/classic/ClassicPage` như theme 1/2.
 2. Thêm `theme4: dynamic(() => import("./theme4"))` vào `love/themes.tsx`.
 3. Thêm `src/cards/love/theme4/styles.scss:public/cards/love/css/theme4.css` vào script `css:card` trong package.json,
    gắn `<link rel="stylesheet" precedence="default" href="/cards/love/css/theme4.css" />` trong theme.

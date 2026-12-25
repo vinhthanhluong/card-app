@@ -1,17 +1,17 @@
 import { Fragment, type CSSProperties } from "react";
 import { imgAlt, imgUrl, list, parseVnDate, type WpImage } from "@/cards/shared/acf";
 import type { LoveCard } from "../types";
-import AlbumShell from "../common/legacy/AlbumShell";
+import Marquee from "../common/Marquee";
+import AlbumShell from "../common/classic/AlbumShell";
 
 /**
  * Album theme 1 (album2): sổ ảnh scrapbook.
- * Hiệu ứng: AOS (data-aos), parallax (.abm-parallax) trong common.js, vẽ path SVG trong svg.js,
- * dải film (.abm-box2-loop) chạy bằng infiniteslide trong common.js.
+ * Hiệu ứng hiện dần (data-reveal), parallax (.abm-parallax), đường SVG: AlbumShell. Dải film chạy ngang: Marquee.
  */
 
 /* ==============================
  * Mỗi spread là 1 lưới 12 cột, hàng cao bằng 1 cột (--u). Ảnh đặt theo ô lưới để chồng mép lên nhau
- * như ảnh dán tay. Xoay bằng thuộc tính `rotate` để không đụng `transform` của AOS và parallax.
+ * như ảnh dán tay. Xoay bằng thuộc tính `rotate` để không đụng `transform` của hiệu ứng hiện dần và parallax.
  */
 type Pic = { i: number; c: string; r: string; rot: string; kind?: "polaroid" | "torn"; tape?: "top" | "corners"; plx?: boolean };
 
@@ -53,7 +53,7 @@ function Photo({ pic, image }: { pic: Pic; image: WpImage }) {
   const img = <img src={imgUrl(image)} alt={imgAlt(image) || "album"} loading="lazy" />;
   const style = { "--c": pic.c, "--r": pic.r, "--rot": pic.rot } as CSSProperties;
   return (
-    <figure className={`a2-ph a2-${pic.kind ?? "polaroid"}${pic.tape ? ` a2-tape-${pic.tape}` : ""}`} style={style} data-aos="fade-up">
+    <figure className={`a2-ph a2-${pic.kind ?? "polaroid"}${pic.tape ? ` a2-tape-${pic.tape}` : ""}`} style={style} data-reveal>
       <div className="a2-ph-in">{pic.plx ? <div className="abm-parallax">{img}</div> : img}</div>
     </figure>
   );
@@ -70,7 +70,7 @@ export default function Album({ card }: { card: LoveCard }) {
 
   return (
     <AlbumShell name="album2">
-      <header className="a2-cover" data-aos="fade-up">
+      <header className="a2-cover" data-reveal>
         <p className="a2-script">Album của chúng mình</p>
         {names ? <p className="a2-names">{names}</p> : null}
         {since ? (
@@ -102,21 +102,21 @@ export default function Album({ card }: { card: LoveCard }) {
 
             {/* dải film nằm giữa spread 1 và 2 */}
             {idx === 0 && film.length > 0 ? (
-              <div className="abm-box2" data-aos="fade-up">
-                <div className="abm-box2-loop">
+              <div className="abm-box2" data-reveal>
+                <Marquee className="abm-box2-loop">
                   {film.map((image, i) => (
                     <div className="a2-frame" key={i}>
                       <img src={imgUrl(image)} alt={imgAlt(image)} />
                     </div>
                   ))}
-                </div>
+                </Marquee>
               </div>
             ) : null}
           </Fragment>
         );
       })}
 
-      <footer className="a2-end" data-aos="fade-up">
+      <footer className="a2-end" data-reveal>
         <span className="a2-end-line" aria-hidden="true"></span>
         <p className="a2-script">và còn nhiều trang nữa</p>
       </footer>
