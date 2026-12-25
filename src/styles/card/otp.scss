@@ -1,0 +1,47 @@
+@charset "UTF-8";
+/* Màn OTP dùng riêng cho theme 3 (theme 1/2 đã có sẵn trong card.css) — cùng nguồn component/_otp.scss */
+@use "./component/otp";
+
+/* Nền chung mà theme 1/2 có sẵn từ global/_base + _setting (reset, font Montserrat) — chỉ áp trong màn OTP */
+#otp-overlay,
+.otp-blur,
+.fireworks-container {
+  box-sizing: border-box;
+}
+
+#otp-overlay {
+  font-family: "Montserrat", sans-serif;
+  font-size: 16px;
+  line-height: normal;
+  color: #000;
+
+  &,
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+}
+
+/* :where() → độ ưu tiên thấp, để style trong _otp.scss (vd .otp-card .tit) vẫn thắng như ở theme 1/2 */
+:where(#otp-overlay) {
+  :where(p) {
+    margin: 0;
+    line-height: 1.8em;
+    font-family: inherit;
+  }
+
+  :where(button) {
+    margin: 0;
+    padding: 0;
+    font-family: inherit;
+    line-height: normal;
+    letter-spacing: normal;
+    outline: none;
+  }
+
+  :where(input) {
+    margin: 0;
+    padding: 0;
+  }
+}

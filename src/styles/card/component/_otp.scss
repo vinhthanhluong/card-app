@@ -312,7 +312,7 @@
   }
 }
 
-.tit {
+.otp-card .tit {
   font-size: 20px;
   font-weight: 600;
   color: #d8577e;
@@ -420,7 +420,7 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%23fff' viewBox='0 0 24 24'%3E%3Cpath d='M22 3.41L20.59 2 12 10.59 3.41 2 2 3.41 10.59 12 2 20.59 3.41 22 12 13.41 20.59 22 22 20.59 13.41 12z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 
-.shake {
+.otp-card.shake {
   animation: shake 0.3s ease;
 }
 

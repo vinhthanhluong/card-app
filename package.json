@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "css:card": "sass --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss public/card-cp/css/card.css",
-    "css:card:watch": "sass --watch --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss public/card-cp/css/card.css",
+    "css:card": "sass --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss:public/card-cp/css/card.css src/styles/card/otp.scss:public/card-cp/css/otp.css",
+    "css:card:watch": "sass --watch --no-source-map --style=compressed --silence-deprecation=if-function --silence-deprecation=slash-div --silence-deprecation=import src/styles/card/styles.scss:public/card-cp/css/card.css src/styles/card/otp.scss:public/card-cp/css/otp.css",
     "predev": "npm run css:card",
     "dev": "next dev",
     "prebuild": "npm run css:card",
