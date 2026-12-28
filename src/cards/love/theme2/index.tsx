@@ -9,11 +9,13 @@ import Message from "./Message";
 /** Theme 2 — album ảnh cũ: màn Đếm ngày yêu + bìa bg_alb1 + album4 (timeline) + lời nhắn */
 export default function Theme2({ card }: { card: LoveCard }) {
   const { acf } = card;
+  const images = list(acf.love_alb_theme2_main);
   return (
     <ClassicPage
       theme="theme2"
       card={card}
-      mainSlot={<Counter since={acf["date-love"]} images={list(acf.gallery_images)} male={acf.male} female={acf.female} />}
+      images={images}
+      mainSlot={<Counter since={acf["date-love"]} images={images} male={acf.male} female={acf.female} />}
     >
       <AlbumBg card={card} />
       <Album card={card} />

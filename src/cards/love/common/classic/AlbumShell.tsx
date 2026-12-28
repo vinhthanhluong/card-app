@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { pinnedStyle } from "../scrollLock";
+import { pinnedStyle } from "@/cards/shared/scrollLock";
 import { usePanels } from "./panels";
 import { useScrollFrame } from "./useScrollFrame";
 

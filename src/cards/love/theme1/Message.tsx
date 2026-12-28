@@ -1,6 +1,6 @@
 import { imgAlt, imgUrl, list } from "@/cards/shared/acf";
 import type { LoveCard } from "../types";
-import Marquee from "../common/Marquee";
+import Marquee from "@/cards/shared/Marquee";
 import MessageShell from "../common/classic/MessageShell";
 
 /** Lời nhắn theme 1: lá thư dán ảnh */

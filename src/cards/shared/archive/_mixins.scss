@@ -1,0 +1,52 @@
+@use "sass:math";
+/* Mixins của trang quản lý danh sách thiệp (riêng, không phụ thuộc theme nào) */
+$bp: 768px;
+
+@mixin PC {
+  @media screen and (min-width: #{$bp}) {
+    @content;
+  }
+}
+
+@mixin SP {
+  @media screen and (max-width: #{$bp - 1}) {
+    @content;
+  }
+}
+
+@mixin HOVER {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+/* font(size px, line-height, letter-spacing (/1000 em), weight) — '' để bỏ qua */
+@mixin font($size, $line: '', $letter: 0, $weight: '') {
+  font-size: #{$size}px;
+
+  @if $line != '' {
+    line-height: $line;
+  }
+
+  @if $letter != 0 {
+    letter-spacing: #{math.div($letter, 1000)}em;
+  }
+
+  @if $weight != '' {
+    font-weight: $weight;
+  }
+}
+
+@mixin flexbox() {
+  display: flex;
+}
+
+@mixin align-items($value) {
+  align-items: $value;
+}
+
+@mixin justify-content($value) {
+  justify-content: $value;
+}

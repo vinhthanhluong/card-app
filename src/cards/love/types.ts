@@ -18,25 +18,32 @@ export type TimelineRow = {
 };
 
 export type LoveAcf = {
-  is_memory?: boolean;
-  gallery_images?: WpImage[] | false;
+  love_theme1_is_memory?: boolean;
+  /** ảnh trang chính + memory theme 1 (trước dùng chung gallery_images) */
+  love_theme1_main?: WpImage[] | false;
+  /** ảnh trang chính + đếm ngày theme 2 (trước dùng chung gallery_images) */
+  love_alb_theme2_main?: WpImage[] | false;
   male?: Person;
   female?: Person;
   "date-love"?: string;
   id_music?: string;
   otp_number?: string | number;
   // Album nền
-  alb_bg_loop?: WpImage[] | false;
+  /** bìa album theme 1 (trước tên alb_bg_loop) */
+  love_theme1_background?: WpImage[] | false;
   alb_bg_year?: string;
   // Album
   alb1_loop?: WpImage[] | false;
-  alb2_loop?: WpImage[] | false;
+  /** album theme 1: 8 ảnh khung (trước tên alb2_loop) */
+  love_theme1_img?: WpImage[] | false;
   alb3_loop?: WpImage[] | false;
   alb4_loop?: TimelineRow[] | false;
-  gallery_img_alb2?: WpImage[] | false;
+  /** album theme 1: dải film chạy ngang (trước tên gallery_img_alb2) */
+  love_theme1_slide?: WpImage[] | false;
   // Memory
-  memory_rt?: { title?: string; desc?: string }[] | false;
-  memory_r?: { number1?: string; number2?: string; number3?: string; number4?: string };
+  /** desc: Text Area (chữ thường, xuống dòng giữ nguyên) */
+  love_theme1_memory_timeline?: { title?: string; desc?: string }[] | false;
+  love_theme1_memory_info?: { number1?: string; number2?: string; number3?: string; number4?: string };
   // Message
   mess_thumb?: WpImage;
   mess_loop?: WpImage[] | false;

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import TextLines from "@/cards/shared/TextLines";
 import type { LoveCard } from "../types";
 import { imgUrl, list } from "@/cards/shared/acf";
 import { MemoryOverlay, MemoryStats } from "./MemoryParts";
@@ -6,9 +7,9 @@ import { MemoryOverlay, MemoryStats } from "./MemoryParts";
 /** Memory (theme 1): modal "Our Love Story" — ảnh polaroid, số ngày bên nhau, hành trình, hoá đơn yêu thương */
 export default function Memory({ card }: { card: LoveCard }) {
   const { acf } = card;
-  if (!acf.is_memory) return null;
+  if (!acf.love_theme1_is_memory) return null;
 
-  const wall = list(acf.gallery_images);
+  const wall = list(acf.love_theme1_main);
   const polaroids = [
     { image: wall[0], rotate: "-4deg", caption: "Ngày đầu tiên" },
     { image: wall[1], rotate: "3deg", caption: "Chuyến đi đáng nhớ" },
@@ -16,8 +17,8 @@ export default function Memory({ card }: { card: LoveCard }) {
     { image: wall[3], rotate: "-3deg", caption: "Ngày kỉ niệm" },
   ];
 
-  const timeline = list(acf.memory_rt).filter((itm) => itm.title || itm.desc);
-  const stats = acf.memory_r || {};
+  const timeline = list(acf.love_theme1_memory_timeline).filter((itm) => itm.title || itm.desc);
+  const stats = acf.love_theme1_memory_info || {};
   const receipt = [
     { label: "Tin nhắn", value: stats.number1, id: "messagesCount" },
     { label: "Ảnh chung", value: stats.number2, id: "photosCount" },
@@ -56,14 +57,16 @@ export default function Memory({ card }: { card: LoveCard }) {
               {timeline.map((itm, i) => (
                 <li className="item" key={i}>
                   <div className="date" dangerouslySetInnerHTML={{ __html: itm.title || "" }} />
-                  <div className="txt" dangerouslySetInnerHTML={{ __html: itm.desc || "" }} />
+                  <div className="txt">
+                    <TextLines value={itm.desc} />
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
         ) : null}
 
-        {/* Hoá đơn tình yêu (memory_r) */}
+        {/* Hoá đơn tình yêu (love_theme1_memory_info) */}
         {receipt.length > 0 ? (
           <div className="love-stats">
             <div className="receipt">

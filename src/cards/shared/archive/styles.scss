@@ -1,8 +1,8 @@
 @charset "UTF-8";
-@use "../theme3/mixins" as *;
+@use "mixins" as *;
 
 /*==========================================================================*/
-/*  /love — trang quản lý danh sách thiệp love                              */
+/*  Trang quản lý danh sách thiệp (/love, /school...)                        */
 /*==========================================================================*/
 $blush: #f7e8e6;
 $paper: #fffdfc;
@@ -292,20 +292,8 @@ $line: rgba($ink, 0.12);
         height: 8px;
         margin-right: 8px;
         border-radius: 50%;
-        background: $mist;
+        background: var(--dot, $mist);
         vertical-align: 1px;
-      }
-
-      &[data-theme="theme1"]::before {
-        background: #d9a441;
-      }
-
-      &[data-theme="theme2"]::before {
-        background: #4f7cac;
-      }
-
-      &[data-theme="theme3"]::before {
-        background: $rose;
       }
 
       &[data-theme="none"] {

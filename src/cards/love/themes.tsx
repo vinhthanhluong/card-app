@@ -7,8 +7,9 @@ import type { LoveCard } from "./types";
  * Import động: mỗi trang chỉ nạp code + css của đúng theme đang dùng.
  *
  * Thêm theme (vd theme4):
- *   1. Tạo thư mục src/cards/love/theme4 (index.tsx + style + script riêng),
- *      phần dùng chung lấy từ src/cards/love/common
+ *   1. Tạo thư mục src/cards/love/theme4: index.tsx + styles.scss (npm run css:card tự build ra
+ *      public/cards/love/css/theme4.css, tải bằng <link precedence> như theme3).
+ *      Dùng lại: src/cards/love/common (OTP love), src/cards/shared (LockGate, nhạc, Marquee...)
  *   2. Thêm 1 dòng dưới đây
  *   3. WP: thêm term "theme4" trong Love Card → Theme
  */

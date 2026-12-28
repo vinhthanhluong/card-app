@@ -1,4 +1,6 @@
-/** Kỷ niệm (memory_rt, theme1) — desc là HTML từ ACF */
+import TextLines from "@/cards/shared/TextLines";
+
+/** Kỷ niệm (love_theme1_memory_timeline, theme1) — desc là Text Area của ACF */
 export default function Notes({ items }: { items: { title?: string; desc?: string }[] }) {
   return (
     <section className="notes">
@@ -10,7 +12,11 @@ export default function Notes({ items }: { items: { title?: string; desc?: strin
           {items.map((it, i) => (
             <li className="item" key={i}>
               {it.title ? <h3 className="ttl" dangerouslySetInnerHTML={{ __html: it.title }} /> : null}
-              {it.desc ? <div className="desc" dangerouslySetInnerHTML={{ __html: it.desc }} /> : null}
+              {it.desc ? (
+                <div className="desc">
+                  <TextLines value={it.desc} />
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>

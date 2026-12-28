@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { afterPageLoad } from "../idle";
+import { afterPageLoad } from "@/cards/shared/idle";
 
 /**
  * Trạng thái các panel của khung theme 1/2: chỉ mở 1 panel một lúc.

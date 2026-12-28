@@ -42,5 +42,8 @@ export async function getLoveThemes(): Promise<CardTheme[]> {
   cacheLife("minutes");
   cacheTag("love_theme");
 
-  return (await fetchThemes(THEME_TAXONOMY)) ?? (await fetchThemes(LEGACY.taxonomy)) ?? [];
+  // love_theme rỗng = WP chưa chạy migration (term còn ở couple_cate) → lấy tên cũ
+  const themes = await fetchThemes(THEME_TAXONOMY);
+  if (themes?.length) return themes;
+  return (await fetchThemes(LEGACY.taxonomy)) ?? themes ?? [];
 }

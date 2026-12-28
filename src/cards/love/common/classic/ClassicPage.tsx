@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-page-custom-font */
 import type { ReactNode } from "react";
-import { imgUrl, list } from "@/cards/shared/acf";
+import { imgUrl, type WpImage } from "@/cards/shared/acf";
 import { WP_ORIGIN } from "@/cards/shared/wp";
 import type { LoveCard } from "../../types";
-import LockGate from "../LockGate";
+import LockGate from "@/cards/shared/LockGate";
 import Otp from "../Otp";
 import Header from "./Header";
 import Main from "./Main";
@@ -21,19 +21,21 @@ const ASSETS = "/cards/love";
 export default function ClassicPage({
   theme,
   card,
+  images,
   mainSlot,
   children,
 }: {
   /** tên theme: quyết định file css + class .tpl-main (không lấy từ card.theme để thiệp chưa chọn theme vẫn đúng) */
   theme: "theme1" | "theme2";
   card: LoveCard;
+  /** ảnh slider trang chính (mỗi theme 1 field riêng: love_theme1_main, love_alb_theme2_main) */
+  images: WpImage[];
   /** phần riêng nằm trong trang chính (xem Main) */
   mainSlot?: ReactNode;
   /** các panel riêng của theme: memory, album-bg, album, lời nhắn */
   children: ReactNode;
 }) {
   const { acf } = card;
-  const images = list(acf.gallery_images);
   const otp = acf.otp_number ? String(acf.otp_number) : "";
 
   return (

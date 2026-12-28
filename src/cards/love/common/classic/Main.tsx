@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { imgAlt, imgUrl, type WpImage } from "@/cards/shared/acf";
 import type { Person } from "../../types";
-import { pinnedStyle } from "../scrollLock";
+import { pinnedStyle } from "@/cards/shared/scrollLock";
 import { usePanels } from "./panels";
 import Slider, { Dots, useSlider } from "./Slider";
 

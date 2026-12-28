@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { lockBody } from "./scrollLock";
-import { markUnlocked, resetUnlocked } from "./unlock";
+import { lockBody } from "@/cards/shared/scrollLock";
+import { markUnlocked, resetUnlocked } from "@/cards/shared/unlock";
 
 /**
  * Màn khóa OTP dùng chung mọi theme love: nhập đủ 4 số → đúng thì mở khoá trái tim + pháo hoa rồi mờ dần,

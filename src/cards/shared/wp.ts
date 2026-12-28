@@ -1,5 +1,7 @@
 import { cacheLife } from "next/cache";
-import type { CardSummary, CardTheme } from "./acf";
+import { decodeEntities, type CardSummary, type CardTheme } from "./acf";
+
+export { decodeEntities };
 
 /**
  * Gọi WordPress (headless) — phần dùng chung cho mọi loại thiệp.
@@ -15,18 +17,6 @@ export const WP_ORIGIN = (() => {
     return "";
   }
 })();
-
-/** Giải mã entity HTML mà WP trả trong title.rendered (&#8211; &amp; ...) */
-export function decodeEntities(text: string): string {
-  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
-  return text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, code: string) => {
-    if (code[0] === "#") {
-      const n = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
-      return Number.isFinite(n) ? String.fromCodePoint(n) : m;
-    }
-    return named[code.toLowerCase()] ?? m;
-  });
-}
 
 /**
  * 1 thiệp theo slug: GET /wp-json/card/v1/<type>/<slug>.

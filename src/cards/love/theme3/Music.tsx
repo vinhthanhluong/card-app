@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { soundCloudEmbed, useSoundCloud } from "../common/soundcloud";
-import { onUnlocked } from "../common/unlock";
+import { soundCloudEmbed, useSoundCloud } from "@/cards/shared/soundcloud";
+import { onUnlocked } from "@/cards/shared/unlock";
 import { IconNote } from "./icons";
 
 /** Nhập đúng mã → chờ chừng này rồi mới bật nhạc (cho hiệu ứng mở khóa chạy xong) */

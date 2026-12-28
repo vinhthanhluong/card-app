@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, type MouseEvent } from "react";
 import { preconnect, preload } from "react-dom";
-import { SC_API, soundCloudEmbed, useSoundCloud } from "../soundcloud";
+import { SC_API, soundCloudEmbed, useSoundCloud } from "@/cards/shared/soundcloud";
 import { DecorativeHearts, MusicNote } from "./icons";
 
 /**

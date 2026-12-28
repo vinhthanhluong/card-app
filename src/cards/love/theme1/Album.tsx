@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from "react";
 import { imgAlt, imgUrl, list, parseVnDate, type WpImage } from "@/cards/shared/acf";
 import type { LoveCard } from "../types";
-import Marquee from "../common/Marquee";
+import Marquee from "@/cards/shared/Marquee";
 import AlbumShell from "../common/classic/AlbumShell";
 
 /**
@@ -61,8 +61,8 @@ function Photo({ pic, image }: { pic: Pic; image: WpImage }) {
 
 export default function Album({ card }: { card: LoveCard }) {
   const { acf } = card;
-  const images = list(acf.alb2_loop);
-  const film = list(acf.gallery_img_alb2);
+  const images = list(acf.love_theme1_img);
+  const film = list(acf.love_theme1_slide);
   const since = parseVnDate(acf["date-love"]);
   const names = [acf.male?.name, acf.female?.name].filter(Boolean).join(" & ");
   const pad = (n: number) => String(n).padStart(2, "0");

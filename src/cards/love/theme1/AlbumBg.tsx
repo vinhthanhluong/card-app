@@ -2,10 +2,10 @@ import { imgUrl, list, parseVnDate } from "@/cards/shared/acf";
 import type { LoveCard } from "../types";
 import AlbumBgShell from "../common/classic/AlbumBgShell";
 
-/** Bìa album theme 1 (bg_alb2): năm bắt đầu yêu + 6 ảnh alb_bg_loop + 2 ảnh trang trí */
+/** Bìa album theme 1 (bg_alb2): năm bắt đầu yêu + 6 ảnh love_theme1_background + 2 ảnh trang trí */
 export default function AlbumBg({ card }: { card: LoveCard }) {
   const { acf } = card;
-  const imgs = list(acf.alb_bg_loop);
+  const imgs = list(acf.love_theme1_background);
   const src = (i: number) => imgUrl(imgs[i]);
   const since = parseVnDate(acf["date-love"]);
   const loveYear = since ? String(since.getFullYear()) : "";
