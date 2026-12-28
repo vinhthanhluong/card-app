@@ -14,7 +14,7 @@ export default function Message({ card }: { card: LoveCard }) {
 
       {acf.mess_thumb ? (
         <figure className="lt-cover">
-          <img src={imgUrl(acf.mess_thumb)} alt={imgAlt(acf.mess_thumb) || "ảnh bìa"} />
+          <img fetchPriority="low" src={imgUrl(acf.mess_thumb)} alt={imgAlt(acf.mess_thumb) || "ảnh bìa"} />
         </figure>
       ) : null}
 
@@ -24,7 +24,7 @@ export default function Message({ card }: { card: LoveCard }) {
           <Marquee className="imess-slider-loop">
             {loop.map((image, i) => (
               <div className="lt-frame" key={i}>
-                <img src={imgUrl(image)} alt={imgAlt(image)} />
+                <img fetchPriority="low" src={imgUrl(image)} alt={imgAlt(image)} />
               </div>
             ))}
           </Marquee>
@@ -37,7 +37,7 @@ export default function Message({ card }: { card: LoveCard }) {
         <div className="lt-block lt-b1">
           {acf.mess_img1 ? (
             <figure className="lt-pic lt-pic-l">
-              <img src={imgUrl(acf.mess_img1)} alt="" />
+              <img fetchPriority="low" src={imgUrl(acf.mess_img1)} alt="" />
               {acf.mess_date1 ? <figcaption>{acf.mess_date1}</figcaption> : null}
             </figure>
           ) : null}
@@ -48,13 +48,13 @@ export default function Message({ card }: { card: LoveCard }) {
           <div className="lt-pics-r">
             {acf.mess_img2 ? (
               <figure className="lt-pic">
-                <img src={imgUrl(acf.mess_img2)} alt="" />
+                <img fetchPriority="low" src={imgUrl(acf.mess_img2)} alt="" />
                 {acf.mess_date2 ? <figcaption>{acf.mess_date2}</figcaption> : null}
               </figure>
             ) : null}
             {acf.mess_img3 ? (
               <figure className="lt-pic lt-pic-2">
-                <img src={imgUrl(acf.mess_img3)} alt="" />
+                <img fetchPriority="low" src={imgUrl(acf.mess_img3)} alt="" />
               </figure>
             ) : null}
           </div>
@@ -67,7 +67,7 @@ export default function Message({ card }: { card: LoveCard }) {
       <div className="imess-end">
         <div className="imess-parallax">
           <div className="imess-plx">
-            <img src={imgUrl(acf.mess_img_end)} alt="" />
+            <img fetchPriority="low" src={imgUrl(acf.mess_img_end)} alt="" />
           </div>
         </div>
         <div className="lt-end">

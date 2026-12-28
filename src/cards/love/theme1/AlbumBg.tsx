@@ -23,16 +23,16 @@ export default function AlbumBg({ card }: { card: LoveCard }) {
           </p>
           <div className="alb2-eff">
             <span className="alb2-eff-img1">
-              <img src={src(6)} alt="Kỉ niệm" />
+              <img fetchPriority="low" src={src(6)} alt="Kỉ niệm" />
             </span>
             <span className="alb2-eff-img2">
-              <img src={src(7)} alt="Kỉ niệm" />
+              <img fetchPriority="low" src={src(7)} alt="Kỉ niệm" />
             </span>
           </div>
         </div>
         <div className="alb2-img">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <img src={src(i)} alt="Kỉ niệm" key={i} />
+            <img fetchPriority="low" src={src(i)} alt="Kỉ niệm" key={i} />
           ))}
         </div>
       </div>

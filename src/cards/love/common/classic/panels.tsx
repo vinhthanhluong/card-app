@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, use, useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { afterPageLoad } from "../idle";
 
 /**
  * Trạng thái các panel của khung theme 1/2: chỉ mở 1 panel một lúc.
@@ -100,4 +101,22 @@ export function MainFrame({ children }: { children: ReactNode }) {
       {children}
     </main>
   );
+}
+
+/**
+ * Các panel ẩn (album, bìa album, lời nhắn, memory) chưa dựng lúc đầu, để ảnh/font của chúng không tranh tải với trang chính.
+ * Dựng khi ảnh trang chính tải xong + trình duyệt rảnh, hoặc ngay khi người xem mở một panel.
+ */
+export function LazyPanels({ children }: { children: ReactNode }) {
+  const { panel } = usePanels();
+  const [show, setShow] = useState(false);
+  // mở panel trước khi kịp dựng: dựng ngay trong lần render này (cùng commit với panel mở)
+  if (panel && !show) setShow(true);
+
+  useEffect(() => {
+    if (show) return;
+    return afterPageLoad(() => setShow(true), { images: true });
+  }, [show]);
+
+  return show ? children : null;
 }

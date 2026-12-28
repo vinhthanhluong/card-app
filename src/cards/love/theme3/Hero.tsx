@@ -28,11 +28,12 @@ function Letters({ text, from }: { text: string; from: number }) {
   );
 }
 
-function Portrait({ person, zodiac }: { person?: Person; zodiac: string }) {
+/** `locked`: thiệp có OTP — không preload ảnh đại diện để lúc đầu chỉ tải màn OTP */
+function Portrait({ person, zodiac, locked }: { person?: Person; zodiac: string; locked: boolean }) {
   const facts = [person?.age ? `${person.age} tuổi` : "", zodiac].filter(Boolean).join(", ");
   return (
     <div className="item">
-      <div className="img">{person?.avatar ? <Img image={person.avatar} eager /> : null}</div>
+      <div className="img">{person?.avatar ? <Img image={person.avatar} eager={!locked} /> : null}</div>
       <p className="meta">
         <strong>{person?.name}</strong>
         {facts}
@@ -44,6 +45,7 @@ function Portrait({ person, zodiac }: { person?: Person; zodiac: string }) {
 export default function Hero({ card }: { card: LoveCard }) {
   const { male, female } = card.acf;
   const since = parseVnDate(card.acf["date-love"]);
+  const locked = Boolean(card.acf.otp_number);
   const first = male?.name || card.title;
 
   return (
@@ -62,8 +64,8 @@ export default function Hero({ card }: { card: LoveCard }) {
         </h1>
 
         <div className="portraits">
-          <Portrait person={male} zodiac={card.zodiac_labels.male} />
-          <Portrait person={female} zodiac={card.zodiac_labels.female} />
+          <Portrait person={male} zodiac={card.zodiac_labels.male} locked={locked} />
+          <Portrait person={female} zodiac={card.zodiac_labels.female} locked={locked} />
         </div>
 
         {since ? <Together since={since.toISOString()} text={card.acf["date-love"] || ""} /> : null}

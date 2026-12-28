@@ -19,52 +19,64 @@ WP_API_URL=https://thuthaotieulong.site
 
 ## Phía WordPress (bắt buộc)
 
-Upload lên server 2 file của theme `theme-card`:
+Upload lên server các file của theme `theme-card`:
 
-- `includes/headless_api.php` (mới) – REST endpoint `GET /wp-json/card/v1/couple/<slug>` và `/wp-json/card/v1/couple-id/<id>`
-- `functions.php` – thêm dòng `require_once .../includes/headless_api.php`
+- `includes/headless_api.php` – REST endpoint `GET /wp-json/card/v1/<type>/<slug>` (vd `love/<slug>`) và `/wp-json/card/v1/id/<id>` (link QR)
+- `functions.php` – nạp `headless_api.php`, khai báo post type `love` + taxonomy `love_theme` (tự chuyển dữ liệu từ `couple_card` / `couple_cate` cũ khi mở wp-admin)
 
-Kiểm tra: mở `https://thuthaotieulong.site/wp-json/card/v1/couple/<slug>` thấy JSON là được.
+Kiểm tra: mở `https://thuthaotieulong.site/wp-json/card/v1/love/<slug>` thấy JSON là được.
 
 ## Routes
 
-| URL | Tương đương WP |
+| URL | Nội dung |
 | --- | --- |
 | `/` | Home – đang để trống |
-| `/couple-card` | trang quản lý: tổng số thiệp, lọc theo theme, tìm kiếm (khóa bằng `ARCHIVE_USER`/`ARCHIVE_PASSWORD` nếu có) |
-| `/couple-card/<slug>` | chọn giao diện theo taxonomy `couple_cate`: theme1/theme2 = bản chuyển từ WP, theme3 = thiết kế mới |
-| `/couple_card/<slug>` | link cũ → 308 sang `/couple-card/<slug>` |
-| `/c/<id>` | link QR → 301 sang `/couple-card/<slug>` |
+| `/love` | trang quản lý thiệp love: tổng số, lọc theo theme, tìm kiếm (khóa bằng `ARCHIVE_USER`/`ARCHIVE_PASSWORD` nếu có) |
+| `/love/<slug>` | thiệp love, giao diện theo taxonomy `love_theme` (bảng theme: `src/cards/love/themes.tsx`) |
+| `/couple_card/<slug>`, `/couple-card/<slug>` | link cũ → 308 sang `/love/<slug>` |
+| `/c/<id>` | link QR → chuyển sang trang thiệp theo loại + slug |
 
 Dữ liệu được cache 1 phút (`cacheLife("minutes")`): sửa trong WP admin sẽ cập nhật sau khoảng 1 phút.
 
 ## Cấu trúc
 
+Mỗi loại thiệp (love, sau này school, baby, personal…) là một thư mục riêng trong `src/cards`, không dùng chung với nhau.
+
 ```
 src/
-  app/couple-card/page.tsx                   # archive / quản lý thiệp
-  app/couple-card/[slug]/page.tsx            # trang thiệp, chọn theme theo couple_cate
-  components/card/LegacyTheme.tsx            # theme 1, 2 (tải public/card-cp/css/card.css)
-  components/love/                           # theme 3
-  components/archive/                        # bảng danh sách thiệp
-  styles/card/                               # SCSS theme 1, 2 → build bằng `npm run css:card`
-  styles/love/                               # SCSS theme 3 (scope trong .love)
-  styles/archive/                            # SCSS trang quản lý
-  proxy.ts                                   # khóa mật khẩu trang /couple-card
-  lib/acf.ts                                 # kiểu dữ liệu + helper ACF (dùng được ở client)
-  app/c/[id]/route.ts               # redirect QR
-  components/card/*.tsx             # header, main, album, album-bg, memory, message, otp...
-  lib/wp.ts                         # fetch + type dữ liệu WP
-  styles/card/**/*.scss             # SCSS chuyển từ theme-card/card-cp/scss
-public/card-cp/
-  images/ fonts/                    # ảnh/font của theme
-  js/                               # JS của theme (jQuery, slick, gsap, aos...) – nạp bởi LegacyScripts.tsx
+  app/love/page.tsx, app/love/[slug]/page.tsx   # route thiệp love
+  app/c/[id]/route.ts                           # redirect QR
+  proxy.ts                                      # khóa mật khẩu trang quản lý
+  cards/
+    registry.ts                                 # loại thiệp → route
+    shared/                                     # dùng cho mọi loại thiệp: fetch WP (wp.ts), kiểu + helper ACF (acf.ts)
+    love/
+      api.ts, types.ts, themes.tsx              # dữ liệu + bảng theme
+      archive/                                  # trang quản lý /love
+      common/                                   # dùng chung các theme love
+        Otp.tsx, OtpLock.tsx                    # màn khóa OTP (OtpLock kèm css cho theme không dùng khung classic)
+        LockGate.tsx, unlock.ts, idle.ts        # thứ tự tải: OTP trước, nội dung sau (xem bên dưới)
+        soundcloud.ts, Marquee.tsx, scrollLock.ts
+        classic/                                # khung chung theme 1/2: header + menu, nhạc, slider, album, lời nhắn, SCSS
+      theme1/ theme2/ theme3/                   # phần riêng từng theme (component + styles.scss)
+public/cards/love/
+  images/                                       # ảnh trang trí của theme
+  css/                                          # css build từ SCSS (npm run css:card), mỗi theme 1 file
 ```
 
-Các file JS trong `public/card-cp/js` là bản copy từ theme, đã chỉnh nhẹ để chạy được khi nạp sau khi React render:
-`legacy-init.js` (hàm `onWindowLoad`), `otp.js` (tách từ `otp_card.php`), `common.js`, `page/top.js`, `page/mp3.js`, `page/svg.js`.
+Toàn bộ giao diện là React (không còn jQuery/slick/gsap…): HTML được render sẵn ở server rồi React gắn tương tác (hydrate),
+nên trang hiện ra trước cả khi JS tải xong.
 
-## CSS theme 1/2
+## Thứ tự tải
 
-SCSS trong `src/styles/card` được build thành `public/card-cp/css/card.css` và chỉ tải trên thiệp theme 1/2, để không đè lên theme 3.
-`npm run dev` / `npm run build` tự build trước. Khi đang sửa SCSS theme 1/2, chạy thêm `npm run css:card:watch`.
+1. Thiệp có mã OTP: HTML ban đầu chỉ có màn OTP (`LockGate`), ảnh/font của nội dung chưa tải.
+2. Trang OTP tải xong + trình duyệt rảnh → dựng trang chính phía sau lớp OTP (hoặc ngay khi nhập đúng mã).
+3. Ảnh trang chính tải xong → dựng các panel ẩn: album, lời nhắn, memory (`LazyPanels` trong `common/classic/panels.tsx`); mở panel trước lúc đó thì dựng ngay.
+
+`<img>` trong server component bị React tự thêm `<link rel="preload">` vào `<head>`: ảnh của panel ẩn phải có
+`loading="lazy"` hoặc `fetchPriority="low"` để không bị tải trước trang chính.
+
+## CSS
+
+SCSS mỗi theme build riêng thành `public/cards/love/css/<theme>.css` và chỉ tải ở theme đó.
+`npm run dev` / `npm run build` tự build trước. Khi đang sửa SCSS, chạy thêm `npm run css:card:watch`.

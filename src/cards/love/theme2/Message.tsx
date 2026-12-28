@@ -11,14 +11,14 @@ export default function Message({ card }: { card: LoveCard }) {
   return (
     <MessageShell>
       <div className="imess-fimg">
-        <img src={imgUrl(acf.mess_thumb)} alt="album" />
+        <img fetchPriority="low" src={imgUrl(acf.mess_thumb)} alt="album" />
       </div>
       <div className="imess-slider">
         <p className="imess-ftxt">Những khoảnh khắc</p>
         <Marquee className="imess-slider-loop">
           {loop.map((image, i) => (
             <div className="imess-slr-img" key={i}>
-              <img src={imgUrl(image)} alt={imgAlt(image)} />
+              <img fetchPriority="low" src={imgUrl(image)} alt={imgAlt(image)} />
             </div>
           ))}
         </Marquee>
@@ -26,7 +26,7 @@ export default function Message({ card }: { card: LoveCard }) {
       <div className="imess-box">
         <div className="imess-bx1 clearfix">
           <div className="imess-img">
-            <img src={imgUrl(acf.mess_img1)} alt="album" />
+            <img fetchPriority="low" src={imgUrl(acf.mess_img1)} alt="album" />
             <span>{acf.mess_date1}</span>
           </div>
           <div className="imess-desc">
@@ -39,11 +39,11 @@ export default function Message({ card }: { card: LoveCard }) {
         <div className="imess-bx2 clearfix">
           <div className="imess-ig">
             <div className="imess-img1">
-              <img src={imgUrl(acf.mess_img2)} alt="album" />
+              <img fetchPriority="low" src={imgUrl(acf.mess_img2)} alt="album" />
               <span>{acf.mess_date2}</span>
             </div>
             <div className="imess-img2">
-              <img src={imgUrl(acf.mess_img3)} alt="album" />
+              <img fetchPriority="low" src={imgUrl(acf.mess_img3)} alt="album" />
             </div>
           </div>
           <div className="imess-desc" dangerouslySetInnerHTML={{ __html: acf.mess_desc2 || "" }} />
@@ -52,14 +52,14 @@ export default function Message({ card }: { card: LoveCard }) {
       <div className="imess-end">
         <div className="imess-parallax">
           <div className="imess-plx">
-            <img src={imgUrl(acf.mess_img_end)} alt="album" />
+            <img fetchPriority="low" src={imgUrl(acf.mess_img_end)} alt="album" />
           </div>
         </div>
         <p className="imess-end-tt">Kỷ niệm</p>
         <div className="imess-info">
           <p className="imess-name">{acf.male?.name}</p>
           <div className="imess-heart">
-            <img src="/cards/love/images/line-heart-rate.webp" alt="album" />
+            <img fetchPriority="low" src="/cards/love/images/line-heart-rate.webp" alt="album" />
           </div>
           <p className="imess-name">{acf.female?.name}</p>
           <p className="imess-date">{acf["date-love"]}</p>

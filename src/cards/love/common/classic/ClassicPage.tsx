@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { imgUrl, list } from "@/cards/shared/acf";
 import { WP_ORIGIN } from "@/cards/shared/wp";
 import type { LoveCard } from "../../types";
+import LockGate from "../LockGate";
 import Otp from "../Otp";
 import Header from "./Header";
 import Main from "./Main";
-import { MainFrame, PanelProvider } from "./panels";
+import { LazyPanels, MainFrame, PanelProvider } from "./panels";
 
 /** Thư mục asset của thiệp love trong /public */
 const ASSETS = "/cards/love";
@@ -14,6 +15,7 @@ const ASSETS = "/cards/love";
 /**
  * Khung trang dùng chung theme 1/2: header (menu + nhạc) + trang chính + các panel riêng của theme + OTP.
  * Toàn bộ chạy bằng React (state các panel: ./panels.tsx).
+ * Thứ tự tải: thiệp có OTP thì HTML chỉ có màn OTP → trang chính dựng sau (LockGate) → các panel ẩn dựng sau cùng (LazyPanels).
  * CSS mỗi theme build riêng (npm run css:card → public/cards/love/css/<theme>.css) và chỉ tải ở theme đó.
  */
 export default function ClassicPage({
@@ -32,6 +34,7 @@ export default function ClassicPage({
 }) {
   const { acf } = card;
   const images = list(acf.gallery_images);
+  const otp = acf.otp_number ? String(acf.otp_number) : "";
 
   return (
     <>
@@ -48,17 +51,19 @@ export default function ClassicPage({
 
       <PanelProvider>
         <div id="wrapper">
-          <Header title={card.title} musicUrl={acf.id_music || undefined} artwork={imgUrl(images[0]) || undefined} />
-          <MainFrame>
-            <Main theme={theme} images={images} male={acf.male} female={acf.female} zodiac={card.zodiac_labels} slot={mainSlot} />
-            {children}
-          </MainFrame>
+          <LockGate locked={Boolean(otp)}>
+            <Header title={card.title} musicUrl={acf.id_music || undefined} artwork={imgUrl(images[0]) || undefined} />
+            <MainFrame>
+              <Main theme={theme} images={images} male={acf.male} female={acf.female} zodiac={card.zodiac_labels} slot={mainSlot} />
+              <LazyPanels>{children}</LazyPanels>
+            </MainFrame>
 
-          {acf.otp_number ? <Otp code={String(acf.otp_number)} /> : null}
+            <footer id="footer">
+              <address>Copyright &copy; LOVE CARD since 2025</address>
+            </footer>
+          </LockGate>
 
-          <footer id="footer">
-            <address>Copyright &copy; LOVE CARD since 2025</address>
-          </footer>
+          {otp ? <Otp code={otp} /> : null}
         </div>
       </PanelProvider>
     </>

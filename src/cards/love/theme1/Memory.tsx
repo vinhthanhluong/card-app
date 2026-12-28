@@ -39,7 +39,7 @@ export default function Memory({ card }: { card: LoveCard }) {
             {polaroids.map((p, i) =>
               p.image ? (
                 <figure className="polaroid" style={{ "--rotate": p.rotate } as CSSProperties} key={i}>
-                  <img src={imgUrl(p.image)} alt={p.caption} />
+                  <img fetchPriority="low" src={imgUrl(p.image)} alt={p.caption} />
                   <figcaption className="polaroid-caption">{p.caption}</figcaption>
                 </figure>
               ) : null,

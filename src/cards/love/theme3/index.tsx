@@ -1,5 +1,6 @@
 import { imgUrl, list, parseVnDate, type WpImage } from "@/cards/shared/acf";
 import type { LoveCard } from "../types";
+import LockGate from "../common/LockGate";
 import OtpLock from "../common/OtpLock";
 import Hero from "./Hero";
 import { body, display } from "./fonts";
@@ -55,21 +56,24 @@ export default function Theme3({ card }: { card: LoveCard }) {
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" precedence="default" href="/cards/love/css/theme3.css" />
       <main className={`love theme3 ${display.variable} ${body.variable}`}>
-        <Hero card={card} />
-        {photos.length ? <Moments photos={photos} /> : null}
-        {journey.length ? <Journey rows={journey} /> : null}
-        {notes.length ? <Notes items={notes} /> : null}
-        {hasLetter ? <Letter acf={acf} /> : null}
+        {/* thiệp có mã: HTML ban đầu chỉ có màn OTP, nội dung dựng sau (LockGate) */}
+        <LockGate locked={otp}>
+          <Hero card={card} />
+          {photos.length ? <Moments photos={photos} /> : null}
+          {journey.length ? <Journey rows={journey} /> : null}
+          {notes.length ? <Notes items={notes} /> : null}
+          {hasLetter ? <Letter acf={acf} /> : null}
 
-        <Ending
-          image={acf.mess_img_end}
-          male={acf.male?.name}
-          female={acf.female?.name}
-          since={since?.toISOString()}
-          title={card.title}
-        />
+          <Ending
+            image={acf.mess_img_end}
+            male={acf.male?.name}
+            female={acf.female?.name}
+            since={since?.toISOString()}
+            title={card.title}
+          />
 
-        <Reveal />
+          <Reveal />
+        </LockGate>
         {acf.id_music ? <Music url={acf.id_music} locked={Boolean(acf.otp_number)} /> : null}
       </main>
 

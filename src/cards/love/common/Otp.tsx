@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { lockBody } from "./scrollLock";
-import { markUnlocked } from "./unlock";
+import { markUnlocked, resetUnlocked } from "./unlock";
 
 /**
  * Màn khóa OTP dùng chung mọi theme love: nhập đủ 4 số → đúng thì mở khoá trái tim + pháo hoa rồi mờ dần,
@@ -67,6 +67,7 @@ export default function Otp({ code }: { code: string }) {
 
   // Khoá trang + làm mờ nền ngay khi hiện (layout effect: trước khi trình duyệt vẽ)
   useLayoutEffect(() => {
+    resetUnlocked();
     unlock.current = lockBody();
     blur.current?.animate(
       [

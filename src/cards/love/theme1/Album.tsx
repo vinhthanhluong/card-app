@@ -106,7 +106,7 @@ export default function Album({ card }: { card: LoveCard }) {
                 <Marquee className="abm-box2-loop">
                   {film.map((image, i) => (
                     <div className="a2-frame" key={i}>
-                      <img src={imgUrl(image)} alt={imgAlt(image)} />
+                      <img fetchPriority="low" src={imgUrl(image)} alt={imgAlt(image)} />
                     </div>
                   ))}
                 </Marquee>

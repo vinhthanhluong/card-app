@@ -29,7 +29,7 @@ export default function AlbumBg({ card }: { card: LoveCard }) {
             </p>
           ) : null}
           <figure className="alb1-photo">
-            <img src={cover} alt="" />
+            <img fetchPriority="low" src={cover} alt="" />
             <span className="alb1-corner tl" />
             <span className="alb1-corner tr" />
             <span className="alb1-corner bl" />
