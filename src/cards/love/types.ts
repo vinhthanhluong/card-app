@@ -22,10 +22,10 @@ export type LoveAcf = {
   /** ảnh trang chính + memory theme 1 (trước dùng chung gallery_images) */
   love_theme1_main?: WpImage[] | false;
   /** ảnh trang chính + đếm ngày theme 2 (trước dùng chung gallery_images) */
-  love_alb_theme2_main?: WpImage[] | false;
-  male?: Person;
-  female?: Person;
-  "date-love"?: string;
+  love_theme2_main?: WpImage[] | false;
+  love_male?: Person;
+  love_female?: Person;
+  love_date?: string;
   id_music?: string;
   otp_number?: string | number;
   // Album nền
@@ -36,8 +36,8 @@ export type LoveAcf = {
   alb1_loop?: WpImage[] | false;
   /** album theme 1: 8 ảnh khung (trước tên alb2_loop) */
   love_theme1_img?: WpImage[] | false;
-  alb3_loop?: WpImage[] | false;
-  alb4_loop?: TimelineRow[] | false;
+  love_theme3_alb?: WpImage[] | false;
+  love_theme2_alb?: TimelineRow[] | false;
   /** album theme 1: dải film chạy ngang (trước tên gallery_img_alb2) */
   love_theme1_slide?: WpImage[] | false;
   // Memory
@@ -45,17 +45,17 @@ export type LoveAcf = {
   love_theme1_memory_timeline?: { title?: string; desc?: string }[] | false;
   love_theme1_memory_info?: { number1?: string; number2?: string; number3?: string; number4?: string };
   // Message
-  mess_thumb?: WpImage;
-  mess_loop?: WpImage[] | false;
-  mess_img1?: WpImage;
-  mess_img2?: WpImage;
-  mess_img3?: WpImage;
-  mess_img_end?: WpImage;
-  mess_date1?: string;
-  mess_date2?: string;
-  mess_ttl1?: string;
-  mess_desc1?: string;
-  mess_desc2?: string;
+  love_theme_mess_thumb?: WpImage;
+  love_theme_mess_loop?: WpImage[] | false;
+  love_theme_mess_img1?: WpImage;
+  love_theme_mess_img2?: WpImage;
+  love_theme_mess_img3?: WpImage;
+  love_theme_mess_img_end?: WpImage;
+  love_theme_mess_date1?: string;
+  love_theme_mess_date2?: string;
+  love_theme_mess_ttl1?: string;
+  love_theme_mess_desc1?: string;
+  love_theme_mess_desc2?: string;
 };
 
 export type LoveCard = CardBase<"love", LoveAcf> & {

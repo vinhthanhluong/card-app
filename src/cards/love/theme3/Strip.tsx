@@ -5,7 +5,7 @@ import type { WpImage } from "@/cards/shared/acf";
 import Img from "./Img";
 
 /**
- * Dải ảnh mess_loop trong lá thư: cuộn ngang (scroll-snap), ảnh kế tiếp ló ra ở mép,
+ * Dải ảnh love_theme_mess_loop trong lá thư: cuộn ngang (scroll-snap), ảnh kế tiếp ló ra ở mép,
  * nút ‹ › + chấm vị trí, kéo bằng chuột trên máy tính, vuốt trên điện thoại.
  */
 export default function Strip({ images }: { images: WpImage[] }) {

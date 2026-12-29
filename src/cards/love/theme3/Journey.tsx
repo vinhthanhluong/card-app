@@ -2,7 +2,7 @@ import { list } from "@/cards/shared/acf";
 import type { TimelineRow } from "../types";
 import Img from "./Img";
 
-/** Dòng thời gian (alb4_loop). layout_style = số ảnh hiển thị, như bản WP. */
+/** Dòng thời gian (love_theme2_alb). layout_style = số ảnh hiển thị, như bản WP. */
 export default function Journey({ rows }: { rows: TimelineRow[] }) {
   return (
     <section className="journey">

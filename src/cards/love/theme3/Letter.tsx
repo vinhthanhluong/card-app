@@ -5,13 +5,13 @@ import FloatingHearts from "./FloatingHearts";
 import Img from "./Img";
 import Strip from "./Strip";
 
-/** Lời nhắn (mess_*): phong thư niêm phong → lá thư viền vàng. mess_ttl1 / mess_desc* là HTML từ ACF. */
+/** Lời nhắn (love_theme_mess_*): phong thư niêm phong → lá thư viền vàng. love_theme_mess_ttl1 / love_theme_mess_desc* là HTML từ ACF. */
 export default function Letter({ acf }: { acf: LoveAcf }) {
   const entries = [
-    { date: acf.mess_date1, desc: acf.mess_desc1, imgs: [acf.mess_img1] },
-    { date: acf.mess_date2, desc: acf.mess_desc2, imgs: [acf.mess_img2, acf.mess_img3] },
+    { date: acf.love_theme_mess_date1, desc: acf.love_theme_mess_desc1, imgs: [acf.love_theme_mess_img1] },
+    { date: acf.love_theme_mess_date2, desc: acf.love_theme_mess_desc2, imgs: [acf.love_theme_mess_img2, acf.love_theme_mess_img3] },
   ].filter((e) => e.desc);
-  const strip = list(acf.mess_loop);
+  const strip = list(acf.love_theme_mess_loop);
 
   return (
     <section className="letter">
@@ -23,13 +23,13 @@ export default function Letter({ acf }: { acf: LoveAcf }) {
         </div>
 
         <Envelope>
-          {acf.mess_thumb ? (
+          {acf.love_theme_mess_thumb ? (
             <div className="thumb">
-              <Img image={acf.mess_thumb} />
+              <Img image={acf.love_theme_mess_thumb} />
             </div>
           ) : null}
 
-          <h3 className="ttl" dangerouslySetInnerHTML={{ __html: acf.mess_ttl1 || "Gửi người thương" }} />
+          <h3 className="ttl" dangerouslySetInnerHTML={{ __html: acf.love_theme_mess_ttl1 || "Gửi người thương" }} />
 
           {entries.map((e, i) => {
             const imgs = e.imgs.filter(Boolean);

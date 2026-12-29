@@ -63,8 +63,8 @@ export default function Album({ card }: { card: LoveCard }) {
   const { acf } = card;
   const images = list(acf.love_theme1_img);
   const film = list(acf.love_theme1_slide);
-  const since = parseVnDate(acf["date-love"]);
-  const names = [acf.male?.name, acf.female?.name].filter(Boolean).join(" & ");
+  const since = parseVnDate(acf.love_date);
+  const names = [acf.love_male?.name, acf.love_female?.name].filter(Boolean).join(" & ");
   const pad = (n: number) => String(n).padStart(2, "0");
   const cover = imgUrl(images[0] ?? film[0]);
 

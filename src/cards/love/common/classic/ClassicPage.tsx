@@ -28,7 +28,7 @@ export default function ClassicPage({
   /** tên theme: quyết định file css + class .tpl-main (không lấy từ card.theme để thiệp chưa chọn theme vẫn đúng) */
   theme: "theme1" | "theme2";
   card: LoveCard;
-  /** ảnh slider trang chính (mỗi theme 1 field riêng: love_theme1_main, love_alb_theme2_main) */
+  /** ảnh slider trang chính (mỗi theme 1 field riêng: love_theme1_main, love_theme2_main) */
   images: WpImage[];
   /** phần riêng nằm trong trang chính (xem Main) */
   mainSlot?: ReactNode;
@@ -56,7 +56,7 @@ export default function ClassicPage({
           <LockGate locked={Boolean(otp)}>
             <Header title={card.title} musicUrl={acf.id_music || undefined} artwork={imgUrl(images[0]) || undefined} />
             <MainFrame>
-              <Main theme={theme} images={images} male={acf.male} female={acf.female} zodiac={card.zodiac_labels} slot={mainSlot} />
+              <Main theme={theme} images={images} male={acf.love_male} female={acf.love_female} zodiac={card.zodiac_labels} slot={mainSlot} />
               <LazyPanels>{children}</LazyPanels>
             </MainFrame>
 

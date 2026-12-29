@@ -7,7 +7,7 @@ export default function AlbumBg({ card }: { card: LoveCard }) {
   const { acf } = card;
   const imgs = list(acf.love_theme1_background);
   const src = (i: number) => imgUrl(imgs[i]);
-  const since = parseVnDate(acf["date-love"]);
+  const since = parseVnDate(acf.love_date);
   const loveYear = since ? String(since.getFullYear()) : "";
 
   return (
@@ -15,7 +15,7 @@ export default function AlbumBg({ card }: { card: LoveCard }) {
       <div className="alb efftype1-wrap alb2">
         <div className="alb2-text">
           <p className="alb2-tt">Kỉ niệm</p>
-          {/* năm bắt đầu yêu (date-love dd/mm/yyyy), tách 2 dòng: 20 / 24 */}
+          {/* năm bắt đầu yêu (love_date dd/mm/yyyy), tách 2 dòng: 20 / 24 */}
           <p className="alb2-year">
             {loveYear.substring(0, 2)}
             <br />

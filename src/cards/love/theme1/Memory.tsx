@@ -25,7 +25,7 @@ export default function Memory({ card }: { card: LoveCard }) {
     { label: "Buổi hẹn", value: stats.number3, id: "datesCount" },
     { label: "Nụ cười", value: stats.number4 },
   ].filter((r) => r.value !== undefined && r.value !== null && r.value !== "");
-  const names = [acf.male?.name, acf.female?.name].filter(Boolean).join(" & ");
+  const names = [acf.love_male?.name, acf.love_female?.name].filter(Boolean).join(" & ");
 
   return (
     <MemoryOverlay>
@@ -48,7 +48,7 @@ export default function Memory({ card }: { card: LoveCard }) {
           </div>
         </div>
 
-        <MemoryStats since={acf["date-love"]} />
+        <MemoryStats since={acf.love_date} />
 
         {timeline.length > 0 ? (
           <div className="mtimeline">

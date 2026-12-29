@@ -12,15 +12,15 @@ import Music from "./Music";
 import Notes from "./Notes";
 import Reveal from "./Reveal";
 
-/** Ảnh cho mục "Khoảnh khắc": alb3_loop, trống thì lấy nhóm ảnh khác đầu tiên có ảnh */
+/** Ảnh cho mục "Khoảnh khắc": love_theme3_alb, trống thì lấy nhóm ảnh khác đầu tiên có ảnh */
 function pickPhotos(card: LoveCard): WpImage[] {
   const { acf } = card;
   const sources = [
-    acf.alb3_loop,
+    acf.love_theme3_alb,
     acf.alb1_loop,
     acf.love_theme1_img,
     acf.love_theme1_main,
-    acf.love_alb_theme2_main,
+    acf.love_theme2_main,
   ];
   for (const src of sources) {
     const photos = list(src as WpImage[] | false | undefined).filter((p) =>
@@ -39,15 +39,15 @@ function pickPhotos(card: LoveCard): WpImage[] {
 export default function Theme3({ card }: { card: LoveCard }) {
   const { acf } = card;
   const photos = pickPhotos(card);
-  const journey = list(acf.alb4_loop).filter(
+  const journey = list(acf.love_theme2_alb).filter(
     (r) => r.year || r.tit || list(r.image).length,
   );
   const notes = acf.love_theme1_is_memory
     ? list(acf.love_theme1_memory_timeline).filter((n) => n.title || n.desc)
     : [];
 
-  const hasLetter = Boolean(acf.mess_desc1 || acf.mess_desc2);
-  const since = parseVnDate(acf["date-love"]);
+  const hasLetter = Boolean(acf.love_theme_mess_desc1 || acf.love_theme_mess_desc2);
+  const since = parseVnDate(acf.love_date);
 
   const otp = Boolean(acf.otp_number);
 
@@ -66,9 +66,9 @@ export default function Theme3({ card }: { card: LoveCard }) {
           {hasLetter ? <Letter acf={acf} /> : null}
 
           <Ending
-            image={acf.mess_img_end}
-            male={acf.male?.name}
-            female={acf.female?.name}
+            image={acf.love_theme_mess_img_end}
+            male={acf.love_male?.name}
+            female={acf.love_female?.name}
             since={since?.toISOString()}
             title={card.title}
           />

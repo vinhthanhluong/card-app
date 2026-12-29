@@ -43,8 +43,8 @@ function Portrait({ person, zodiac, locked }: { person?: Person; zodiac: string;
 }
 
 export default function Hero({ card }: { card: LoveCard }) {
-  const { male, female } = card.acf;
-  const since = parseVnDate(card.acf["date-love"]);
+  const { love_male: male, love_female: female } = card.acf;
+  const since = parseVnDate(card.acf.love_date);
   const locked = Boolean(card.acf.otp_number);
   const first = male?.name || card.title;
 
@@ -68,7 +68,7 @@ export default function Hero({ card }: { card: LoveCard }) {
           <Portrait person={female} zodiac={card.zodiac_labels.female} locked={locked} />
         </div>
 
-        {since ? <Together since={since.toISOString()} text={card.acf["date-love"] || ""} /> : null}
+        {since ? <Together since={since.toISOString()} text={card.acf.love_date || ""} /> : null}
       </div>
     </section>
   );
