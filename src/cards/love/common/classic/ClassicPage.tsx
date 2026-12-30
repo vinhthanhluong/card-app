@@ -1,10 +1,9 @@
-/* eslint-disable @next/next/no-page-custom-font */
 import type { ReactNode } from "react";
 import { imgUrl, type WpImage } from "@/cards/shared/acf";
 import { WP_ORIGIN } from "@/cards/shared/wp";
 import type { LoveCard } from "../../types";
 import LockGate from "@/cards/shared/LockGate";
-import Otp from "../Otp";
+import OtpLock from "../OtpLock";
 import Header from "./Header";
 import Main from "./Main";
 import { LazyPanels, MainFrame, PanelProvider } from "./panels";
@@ -12,11 +11,18 @@ import { LazyPanels, MainFrame, PanelProvider } from "./panels";
 /** Thư mục asset của thiệp love trong /public */
 const ASSETS = "/cards/love";
 
+/** Font Google của theme 1/2 */
+const FONTS =
+  "https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Allura&family=Dancing+Script:wght@400..700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Luxurious+Script&family=Abril+Fatface&display=swap";
+
 /**
  * Khung trang dùng chung theme 1/2: header (menu + nhạc) + trang chính + các panel riêng của theme + OTP.
  * Toàn bộ chạy bằng React (state các panel: ./panels.tsx).
- * Thứ tự tải: thiệp có OTP thì HTML chỉ có màn OTP → trang chính dựng sau (LockGate) → các panel ẩn dựng sau cùng (LazyPanels).
+ * Thứ tự tải: thiệp có OTP thì HTML chỉ có màn OTP + otp.css → trang chính dựng sau (LockGate) → các panel ẩn dựng sau cùng (LazyPanels).
  * CSS mỗi theme build riêng (npm run css:card → public/cards/love/css/<theme>.css) và chỉ tải ở theme đó.
+ * Css theme + font Google nằm trong LockGate: màn OTP không phải chờ chúng; LockGate mở (lúc khách đang nhập mã)
+ * thì mới tải, React chờ css tải xong mới hiện trang chính.
+ * (truyền qua prop css của LockGate, xem lý do ở đó)
  */
 export default function ClassicPage({
   theme,
@@ -37,6 +43,7 @@ export default function ClassicPage({
 }) {
   const { acf } = card;
   const otp = acf.otp_number ? String(acf.otp_number) : "";
+  const css = `${ASSETS}/css/${theme}.css`;
 
   return (
     <>
@@ -44,16 +51,10 @@ export default function ClassicPage({
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       {/* ảnh trong thiệp nằm trên WP: mở kết nối sớm */}
       {WP_ORIGIN ? <link rel="preconnect" href={WP_ORIGIN} /> : null}
-      <link
-        rel="stylesheet"
-        precedence="default"
-        href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Allura&family=Dancing+Script:wght@400..700&family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Luxurious+Script&family=Abril+Fatface&display=swap"
-      />
-      <link rel="stylesheet" precedence="default" href={`${ASSETS}/css/${theme}.css`} />
 
       <PanelProvider>
         <div id="wrapper">
-          <LockGate locked={Boolean(otp)}>
+          <LockGate locked={Boolean(otp)} css={[FONTS, css]}>
             <Header title={card.title} musicUrl={acf.id_music || undefined} artwork={imgUrl(images[0]) || undefined} />
             <MainFrame>
               <Main theme={theme} images={images} male={acf.love_male} female={acf.love_female} zodiac={card.zodiac_labels} slot={mainSlot} />
@@ -65,7 +66,7 @@ export default function ClassicPage({
             </footer>
           </LockGate>
 
-          {otp ? <Otp code={otp} /> : null}
+          {otp ? <OtpLock code={otp} /> : null}
         </div>
       </PanelProvider>
     </>

@@ -15,12 +15,6 @@
   z-index: 0;
 
   &.theme1 {
-    .love-slider {
-      .splide__pagination {
-        bottom: 20px;
-      }
-    }
-
     .ilove {
       .ilove-name {
         color: #fff;
@@ -153,13 +147,6 @@
 
   .slr-next {
     right: -40px;
-  }
-
-  .memory-tt {
-    text-align: center;
-    font-size: 16px;
-    font-weight: 600;
-    color: #ff69b4;
   }
 }
 

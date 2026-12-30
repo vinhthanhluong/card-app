@@ -12,7 +12,7 @@ src/cards/
     types.ts           kiểu ACF của thiệp love
     themes.tsx         bảng theme → component (import động: mỗi trang chỉ nạp theme đang dùng)
     common/            dùng chung mọi theme love (React, không jQuery):
-      Otp.tsx / OtpLock.tsx    màn khoá OTP (OtpLock = kèm css, cho theme ngoài khung classic)
+      Otp.tsx / OtpLock.tsx    màn khoá OTP (OtpLock = kèm otp.css + font, mọi theme dùng)
       soundcloud.ts            hook điều khiển nhạc SoundCloud (useSoundCloud)
       Marquee.tsx              dải ảnh chạy ngang liên tục
       unlock.ts, scrollLock.ts tín hiệu "đã mở khoá", khoá cuộn trang

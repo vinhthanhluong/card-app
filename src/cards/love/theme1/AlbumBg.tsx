@@ -6,7 +6,11 @@ import AlbumBgShell from "../common/classic/AlbumBgShell";
 export default function AlbumBg({ card }: { card: LoveCard }) {
   const { acf } = card;
   const imgs = list(acf.love_theme1_background);
-  const src = (i: number) => imgUrl(imgs[i]);
+  // thiếu ảnh → <span> rỗng giữ chỗ (css xếp ảnh theo nth-child), không hiện icon ảnh lỗi
+  const pic = (i: number) => {
+    const src = imgUrl(imgs[i]);
+    return src ? <img fetchPriority="low" src={src} alt="Kỉ niệm" key={i} /> : <span key={i} />;
+  };
   const since = parseVnDate(acf.love_date);
   const loveYear = since ? String(since.getFullYear()) : "";
 
@@ -22,18 +26,12 @@ export default function AlbumBg({ card }: { card: LoveCard }) {
             {loveYear.substring(2)}
           </p>
           <div className="alb2-eff">
-            <span className="alb2-eff-img1">
-              <img fetchPriority="low" src={src(6)} alt="Kỉ niệm" />
-            </span>
-            <span className="alb2-eff-img2">
-              <img fetchPriority="low" src={src(7)} alt="Kỉ niệm" />
-            </span>
+            <span className="alb2-eff-img1">{pic(6)}</span>
+            <span className="alb2-eff-img2">{pic(7)}</span>
           </div>
         </div>
         <div className="alb2-img">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <img fetchPriority="low" src={src(i)} alt="Kỉ niệm" key={i} />
-          ))}
+          {[0, 1, 2, 3, 4, 5].map(pic)}
         </div>
       </div>
     </AlbumBgShell>

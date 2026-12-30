@@ -12,6 +12,8 @@ import Music from "./Music";
 import Notes from "./Notes";
 import Reveal from "./Reveal";
 
+const CSS = "/cards/love/css/theme3.css";
+
 /** Ảnh cho mục "Khoảnh khắc": love_theme3_alb, trống thì lấy nhóm ảnh khác đầu tiên có ảnh */
 function pickPhotos(card: LoveCard): WpImage[] {
   const { acf } = card;
@@ -53,12 +55,10 @@ export default function Theme3({ card }: { card: LoveCard }) {
 
   return (
     <>
-      {/* style theme 3: build riêng (npm run css:card → public/cards/love/css/theme3.css), chỉ tải ở theme này */}
-      {/* eslint-disable-next-line @next/next/no-css-tags */}
-      <link rel="stylesheet" precedence="default" href="/cards/love/css/theme3.css" />
       <main className={`love theme3 ${display.variable} ${body.variable}`}>
-        {/* thiệp có mã: HTML ban đầu chỉ có màn OTP, nội dung dựng sau (LockGate) */}
-        <LockGate locked={otp}>
+        {/* thiệp có mã: HTML ban đầu chỉ có màn OTP, nội dung + css + nhạc dựng sau (LockGate) */}
+        {/* style theme 3: build riêng (npm run css:card → public/cards/love/css/theme3.css), chỉ tải ở theme này */}
+        <LockGate locked={otp} css={[CSS]}>
           <Hero card={card} />
           {photos.length ? <Moments photos={photos} /> : null}
           {journey.length ? <Journey rows={journey} /> : null}
@@ -74,8 +74,8 @@ export default function Theme3({ card }: { card: LoveCard }) {
           />
 
           <Reveal />
+          {acf.id_music ? <Music url={acf.id_music} locked={otp} /> : null}
         </LockGate>
-        {acf.id_music ? <Music url={acf.id_music} locked={Boolean(acf.otp_number)} /> : null}
       </main>
 
       {otp ? <OtpLock code={String(acf.otp_number)} /> : null}

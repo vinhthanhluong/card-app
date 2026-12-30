@@ -1,10 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { createElement, Suspense } from "react";
-import { getLoveCard } from "@/cards/love/api";
+import { createElement } from "react";
+import { getLoveCard, getLoveCards } from "@/cards/love/api";
 import { getLoveTheme } from "@/cards/love/themes";
 
-/** /love/<slug> — thiệp love, giao diện theo taxonomy love_theme trên WP (bảng theme: src/cards/love/themes.tsx) */
+/**
+ * /love/<slug> — thiệp love, giao diện theo taxonomy love_theme trên WP (bảng theme: src/cards/love/themes.tsx).
+ *
+ * Trang tĩnh (ISR): thiệp có sẵn lúc build thì dựng sẵn; thiệp mới dựng ở lần mở đầu tiên rồi lưu lại.
+ * HTML trả về đã có đủ nội dung (màn OTP...) → hiện ngay, không phải chờ stream như khi để trong <Suspense>
+ * (React còn cố ý chờ thêm ~300ms trước khi hiện phần stream). Dữ liệu làm mới theo cacheLife của getLoveCard.
+ */
+export const ensureStatic = "navigation";
+
+export async function generateStaticParams() {
+  // Cache Components cần ít nhất 1 param; WP lỗi / chưa có thiệp → param giả (notFound bên dưới)
+  const cards = await getLoveCards().catch(() => []);
+  return cards.length ? cards.map((c) => ({ slug: c.slug })) : [{ slug: "__placeholder__" }];
+}
 
 export async function generateMetadata({ params }: PageProps<"/love/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -17,19 +30,11 @@ export async function generateMetadata({ params }: PageProps<"/love/[slug]">): P
   };
 }
 
-async function CardContent({ params }: Pick<PageProps<"/love/[slug]">, "params">) {
+export default async function Page({ params }: PageProps<"/love/[slug]">) {
   const { slug } = await params;
   const card = await getLoveCard(decodeURIComponent(slug));
   if (!card) notFound();
 
   // component theme lấy từ bảng cố định (không tạo mới mỗi lần render)
   return createElement(getLoveTheme(card.theme), { card });
-}
-
-export default function Page(props: PageProps<"/love/[slug]">) {
-  return (
-    <Suspense fallback={null}>
-      <CardContent params={props.params} />
-    </Suspense>
-  );
 }

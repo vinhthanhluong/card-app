@@ -1,8 +1,8 @@
 @charset "UTF-8";
-/* Màn OTP cho theme không dùng khung classic (theme 3...) → public/cards/love/css/otp.css; theme 1/2 đã có sẵn trong css theme — cùng nguồn component/_otp.scss */
+/* Màn OTP mọi theme love → public/cards/love/css/otp.css (OtpLock), tải trước css theme */
 @use "./classic/scss/component/otp";
 
-/* Nền chung mà theme 1/2 có sẵn từ global/_base + _setting (reset, font Montserrat) — chỉ áp trong màn OTP */
+/* Reset + font cho riêng màn OTP (không phụ thuộc css theme) */
 #otp-overlay,
 .otp-blur,
 .fireworks-container {
@@ -10,7 +10,7 @@
 }
 
 #otp-overlay {
-  font-family: "Montserrat", sans-serif;
+  font-family: var(--f-otp, "Montserrat"), sans-serif;
   font-size: 16px;
   line-height: normal;
   color: #000;

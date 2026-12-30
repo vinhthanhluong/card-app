@@ -7,7 +7,7 @@ import { markUnlocked, resetUnlocked } from "@/cards/shared/unlock";
 /**
  * Màn khóa OTP dùng chung mọi theme love: nhập đủ 4 số → đúng thì mở khoá trái tim + pháo hoa rồi mờ dần,
  * sai thì rung và xoá. Nhập đúng phát tín hiệu markUnlocked() (vd để bật nhạc).
- * Style: common/classic/scss/component/_otp.scss (theme 1/2 có sẵn trong css theme, theme khác dùng OtpLock → otp.css).
+ * Style: common/classic/scss/component/_otp.scss → otp.css. Dùng qua OtpLock (kèm css + font).
  */
 
 const ROWS = [

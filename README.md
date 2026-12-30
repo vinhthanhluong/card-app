@@ -72,8 +72,11 @@ nên trang hiện ra trước cả khi JS tải xong.
 
 ## Thứ tự tải
 
-1. Thiệp có mã OTP: HTML ban đầu chỉ có màn OTP (`shared/LockGate`), ảnh/font của nội dung chưa tải.
+0. Trang `/love/<slug>` là trang tĩnh (ISR, `ensureStatic = "navigation"`): HTML đã có đủ nội dung nên hiện ngay, không qua `<Suspense>`
+   (React cố ý chờ thêm ~300ms trước khi hiện phần stream). Thiệp mới dựng ở lần mở đầu tiên rồi lưu lại; sửa trên WP thì tự làm mới (cacheLife của `getLoveCard`).
+1. Thiệp có mã OTP: HTML ban đầu chỉ có màn OTP + `otp.css` (`love/common/OtpLock`, font tự host). CSS/font/ảnh/nhạc của nội dung chưa tải.
 2. Trang OTP tải xong + trình duyệt rảnh → dựng trang chính phía sau lớp OTP (hoặc ngay khi nhập đúng mã).
+   CSS theme truyền qua prop `css` của `shared/LockGate` (không đặt `<link>` trong children): React chờ css tải xong mới hiện trang chính.
 3. Ảnh trang chính tải xong → dựng các panel ẩn: album, lời nhắn, memory (`LazyPanels` trong `love/common/classic/panels.tsx`); mở panel trước lúc đó thì dựng ngay.
 
 `<img>` trong server component bị React tự thêm `<link rel="preload">` vào `<head>`: ảnh của panel ẩn phải có
