@@ -11,6 +11,7 @@ type ScWidget = {
   play: () => void;
   pause: () => void;
   seekTo: (ms: number) => void;
+  setVolume: (v: number) => void;
   getDuration: (cb: (ms: number) => void) => void;
   getCurrentSound: (cb: (sound: ScSound | null) => void) => void;
 };
@@ -80,6 +81,8 @@ export function useSoundCloud(frame: RefObject<HTMLIFrameElement | null>, { loop
   const ready = useRef(false);
   const want = useRef(false);
   const playing = useRef(false);
+  /** đang mồi (xem prime): PLAY tới thì dừng, về đầu bài, trả âm lượng */
+  const priming = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -106,6 +109,11 @@ export function useSoundCloud(frame: RefObject<HTMLIFrameElement | null>, { loop
         w.bind(E.PLAY, () => {
           if (!want.current) {
             w.pause();
+            if (priming.current) {
+              priming.current = false;
+              w.seekTo(0);
+              w.setVolume(100);
+            }
             return;
           }
           playing.current = true;
@@ -149,7 +157,23 @@ export function useSoundCloud(frame: RefObject<HTMLIFrameElement | null>, { loop
   const play = useCallback(() => {
     want.current = true;
     setState((s) => (s.want ? s : { ...s, want: true }));
+    if (priming.current) {
+      priming.current = false;
+      widget.current?.setVolume(100);
+    }
     if (ready.current) widget.current?.play();
+  }, []);
+
+  /**
+   * Mồi nhạc: gọi trong lúc người dùng chạm (iPhone chỉ cho phát âm thanh trong lần chạm) — phát nhỏ tiếng
+   * rồi dừng ngay khi widget báo PLAY; sau đó play() gọi lúc nào cũng phát được. Widget chưa sẵn sàng thì bỏ qua.
+   */
+  const prime = useCallback(() => {
+    const w = widget.current;
+    if (!ready.current || !w || want.current || playing.current) return;
+    priming.current = true;
+    w.setVolume(0);
+    w.play();
   }, []);
 
   const pause = useCallback(() => {
@@ -167,5 +191,5 @@ export function useSoundCloud(frame: RefObject<HTMLIFrameElement | null>, { loop
   /** đang phát thật — đọc trong event handler (không cần re-render) */
   const isPlaying = useCallback(() => playing.current, []);
 
-  return { ...state, play, pause, seek, isPlaying };
+  return { ...state, play, pause, seek, prime, isPlaying };
 }

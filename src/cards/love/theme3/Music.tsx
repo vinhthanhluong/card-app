@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { soundCloudEmbed, useSoundCloud } from "@/cards/shared/soundcloud";
-import { onUnlocked } from "@/cards/shared/unlock";
+import { onUnlocked, onUnlockTap } from "@/cards/shared/unlock";
 import { IconNote } from "./icons";
 
 /** Nhập đúng mã → chờ chừng này rồi mới bật nhạc (cho hiệu ứng mở khóa chạy xong) */
@@ -15,22 +15,25 @@ const UNLOCK_DELAY = 3000;
  */
 export default function Music({ url, locked = false }: { url: string; locked?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const { playing, play, pause, isPlaying } = useSoundCloud(frame, { loop: true });
+  const { playing, play, pause, prime, isPlaying } = useSoundCloud(frame, { loop: true });
   const [canPlay, setCanPlay] = useState(!locked);
   const src = soundCloudEmbed(url, "&visual=false&show_artwork=false");
 
-  // Thiệp khóa: chỉ cho phát sau khi nhập đúng mã
+  // Thiệp khóa: chỉ cho phát sau khi nhập đúng mã. Mồi nhạc ngay trong lần chạm số cuối để iPhone
+  // cho phát tự động 3 giây sau (không mồi thì phải chạm thêm lần nữa nhạc mới chạy)
   useEffect(() => {
     if (!locked) return;
+    const offTap = onUnlockTap(prime);
     let timer = 0;
     const off = onUnlocked(() => {
       timer = window.setTimeout(() => setCanPlay(true), UNLOCK_DELAY);
     });
     return () => {
+      offTap();
       off();
       clearTimeout(timer);
     };
-  }, [locked]);
+  }, [locked, prime]);
 
   // Được phát: thử phát ngay; trình duyệt chặn tự phát thì bật ở lần tương tác đầu tiên (trừ bấm chính nút nhạc)
   useEffect(() => {

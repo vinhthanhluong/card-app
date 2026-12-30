@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { lockBody } from "@/cards/shared/scrollLock";
-import { markUnlocked, resetUnlocked } from "@/cards/shared/unlock";
+import { markUnlocked, markUnlockTap, resetUnlocked } from "@/cards/shared/unlock";
 
 /**
  * Màn khóa OTP dùng chung mọi theme love: nhập đủ 4 số → đúng thì mở khoá trái tim + pháo hoa rồi mờ dần,
@@ -158,11 +158,13 @@ export default function Otp({ code }: { code: string }) {
       value.current += d;
       setEntered(value.current);
       if (value.current.length === LENGTH) {
+        // còn trong lần chạm: báo ngay để nhạc mồi được trên iPhone (xem unlock.ts)
+        if (value.current === code) markUnlockTap();
         go("checking");
         later(verify, 300);
       }
     },
-    [go, later, verify],
+    [code, go, later, verify],
   );
 
   const erase = useCallback(() => {

@@ -32,3 +32,21 @@ export function onUnlocked(cb: () => void) {
   document.addEventListener(EVENT, cb);
   return () => document.removeEventListener(EVENT, cb);
 }
+
+/*
+ * "Vừa chạm số cuối và mã đúng" — phát đồng bộ ngay trong lần chạm (trước markUnlocked ~300ms).
+ * iPhone chỉ cho phát âm thanh trong chính lần chạm: nhạc dùng tín hiệu này để mồi (phát rồi dừng ngay),
+ * sau đó mới được phát tự động (vd 3 giây sau khi mở khóa).
+ */
+const TAP = "card:unlock-tap";
+
+/** OTP gọi đồng bộ trong handler chạm/phím khi số vừa nhập khớp mã */
+export function markUnlockTap() {
+  document.dispatchEvent(new Event(TAP));
+}
+
+/** Đăng ký nghe (listener chạy trong lần chạm); trả về hàm huỷ */
+export function onUnlockTap(cb: () => void) {
+  document.addEventListener(TAP, cb);
+  return () => document.removeEventListener(TAP, cb);
+}
