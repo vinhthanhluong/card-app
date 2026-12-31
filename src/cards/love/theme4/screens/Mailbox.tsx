@@ -24,7 +24,7 @@ export default function Mailbox({ data, photoAt }: { data: Theme4Data; photoAt: 
   };
 
   return (
-    <section className="t4-screen t4-mailbox" data-opening={opening || undefined}>
+    <section className="t4-screen t4-mailbox is-fit" data-opening={opening || undefined}>
       <Photo photo={photoAt(5)} className="t4-mailbox__bg" />
       <div className="t4-mailbox__shade" aria-hidden />
       <TopBar title="Hộp thư" />
@@ -44,14 +44,22 @@ export default function Mailbox({ data, photoAt }: { data: Theme4Data; photoAt: 
         </p>
       ) : null}
 
-      <Icon name="star" className="t4-mailbox__star is-a" />
-      <div className="t4-mailbox__envelope">
-        <img src={deco("envelope")} alt="" aria-hidden draggable={false} />
-        <button type="button" className="t4-mailbox__seal" onClick={openLetter} disabled={!letter} aria-label="Mở thư">
-          <Icon name="heart" />
-        </button>
+      {/* sao + phong bì co lại cho vừa màn thấp (iPhone có thanh địa chỉ) */}
+      <div className="t4-stage t4-mailbox__stage">
+        <div className="t4-stage__in">
+          <Icon name="star" className="t4-mailbox__star is-a" />
+          <div className="t4-mailbox__envelope">
+            {/* lớp lắc trái phải (tách riêng để không đè góc nghiêng của phong bì) */}
+            <div className="t4-mailbox__shake">
+              <img src={deco("envelope")} alt="" aria-hidden draggable={false} />
+              <button type="button" className="t4-mailbox__seal" onClick={openLetter} disabled={!letter} aria-label="Mở thư">
+                <Icon name="heart" />
+              </button>
+            </div>
+          </div>
+          <Icon name="star" className="t4-mailbox__star is-b" />
+        </div>
       </div>
-      <Icon name="star" className="t4-mailbox__star is-b" />
 
       <p className="t4-mailbox__hint">{letter ? "Chạm vào con dấu để mở thư" : "Thư đang được viết, quay lại sau nhé"}</p>
       {letter ? (

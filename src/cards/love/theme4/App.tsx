@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { lockBody } from "@/cards/shared/scrollLock";
 import type { Theme4Data } from "./data";
 import Album from "./screens/Album";
@@ -12,22 +12,63 @@ import Player from "./screens/Player";
 import Story from "./screens/Story";
 import { NavProvider, useNav, type Screen } from "./ui";
 
-/** Một lớp màn hình phủ lên trang chính (cuộn riêng); màn bị phủ thì ẩn khỏi trình đọc màn hình */
-function Layer({ screen, top, children }: { screen: Screen; top: boolean; children: React.ReactNode }) {
+type At = (i: number) => Theme4Data["photos"][number];
+
+/**
+ * Một lớp màn hình phủ lên trang chính (cuộn riêng). Vào: hiện dần; đóng (`leaving`): mờ dần rồi mới gỡ.
+ * Màn bị phủ thì ẩn khỏi trình đọc màn hình.
+ */
+function Layer({ screen, top, leaving, onGone, children }: { screen: Screen; top: boolean; leaving: boolean; onGone: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (top) ref.current?.focus({ preventScroll: true });
-  }, [top]);
+    if (top && !leaving) ref.current?.focus({ preventScroll: true });
+  }, [top, leaving]);
   return (
-    <div ref={ref} className="t4-layer" data-screen={screen} data-top={top || undefined} inert={!top} tabIndex={-1}>
+    <div
+      ref={ref}
+      className="t4-layer"
+      data-screen={screen}
+      data-top={(top && !leaving) || undefined}
+      data-leaving={leaving || undefined}
+      inert={!top || leaving}
+      tabIndex={-1}
+      onAnimationEnd={(e) => {
+        if (leaving && e.target === e.currentTarget) onGone();
+      }}
+    >
       {children}
     </div>
   );
 }
 
+/** Album: bìa (cuộn phim) phủ lên trên — kéo bìa lên (hoặc bấm nút) để lộ album bên dưới, như theme 1, 2 */
+function AlbumScreen({ data, photoAt }: { data: Theme4Data; photoAt: At }) {
+  const [cover, setCover] = useState(true);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  return (
+    <div ref={wrap} className="t4-albumwrap" data-cover={cover || undefined}>
+      <Album data={data} photoAt={(i) => data.album[i] ?? photoAt(i)} />
+      {cover ? (
+        <Cover
+          data={data}
+          photoAt={photoAt}
+          onPull={(p, dragging) => {
+            const el = wrap.current;
+            if (!el) return;
+            el.style.setProperty("--pull", String(p));
+            el.toggleAttribute("data-dragging", dragging);
+          }}
+          onOpen={() => setCover(false)}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 function Screens({ data }: { data: Theme4Data }) {
-  const { stack } = useNav();
-  const photoAt = (i: number) => (data.photos.length ? data.photos[i % data.photos.length] : null);
+  const { stack, closing, closed } = useNav();
+  const photoAt: At = (i) => (data.photos.length ? data.photos[i % data.photos.length] : null);
 
   // có màn phủ → khoá cuộn trang chính
   const open = stack.length > 0;
@@ -35,10 +76,8 @@ function Screens({ data }: { data: Theme4Data }) {
 
   const render = (s: Screen) => {
     switch (s) {
-      case "cover":
-        return <Cover data={data} photoAt={photoAt} />;
       case "album":
-        return <Album data={data} photoAt={(i) => data.album[i] ?? photoAt(i)} />;
+        return <AlbumScreen data={data} photoAt={photoAt} />;
       case "story":
         return <Story data={data} photoAt={photoAt} />;
       case "mailbox":
@@ -52,14 +91,17 @@ function Screens({ data }: { data: Theme4Data }) {
     }
   };
 
+  // màn đang mở + màn đang chạy hiệu ứng đóng, theo đúng thứ tự chồng (key giữ nguyên → không dựng lại)
+  const layers = [...stack.map((screen, at) => ({ screen, at, leaving: false })), ...closing.map((c) => ({ ...c, leaving: true }))].sort((a, b) => a.at - b.at);
+
   return (
     <>
       <div inert={open} aria-hidden={open || undefined}>
         <Main data={data} photoAt={photoAt} />
       </div>
-      {stack.map((s, i) => (
-        <Layer key={`${s}-${i}`} screen={s} top={i === stack.length - 1}>
-          {render(s)}
+      {layers.map(({ screen, at, leaving }) => (
+        <Layer key={`${screen}-${at}`} screen={screen} top={at === stack.length - 1} leaving={leaving} onGone={() => closed(at)}>
+          {render(screen)}
         </Layer>
       ))}
     </>

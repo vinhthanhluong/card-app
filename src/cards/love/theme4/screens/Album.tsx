@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { Theme4Data } from "../data";
 import { ALBUM_SIZE } from "../data";
 import { deco, icon, Icon, Photo, sticker, useNav } from "../ui";
@@ -9,6 +10,38 @@ const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "
 
 /** Hình trang trí cắt từ Figma; vị trí/góc xoay nằm ở styles (.t4-album .x-<tên>) */
 const Deco = ({ name, src }: { name: string; src: string }) => <img className={`x-${name}`} src={src} alt="" aria-hidden loading="lazy" draggable={false} />;
+
+/**
+ * Hiệu ứng album: từng món (ảnh, sticker, chữ) hiện dần khi cuộn tới — các món cùng lúc lọt vào màn thì
+ * lần lượt cách nhau 90ms. Ảnh "rửa phim" từ trắng mờ ra màu (styles: [data-in]).
+ */
+function useReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const items = ref.current?.querySelectorAll<HTMLElement>(".t4-album__s > *");
+    if (!items) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      items.forEach((el) => (el.dataset.in = ""));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        let k = 0;
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const el = e.target as HTMLElement;
+          el.style.setProperty("--d", `${k++ * 90}ms`);
+          el.dataset.in = "";
+          io.unobserve(el);
+        }
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.12 },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return ref;
+}
 
 /** Ảnh có viền trắng kiểu ảnh in (khung + chú thích viết tay + băng dính) */
 function Print({ name, photo, caption, tape }: { name: string; photo: Theme4Data["photos"][number]; caption?: string; tape?: string }) {
@@ -21,14 +54,16 @@ function Print({ name, photo, caption, tape }: { name: string; photo: Theme4Data
   );
 }
 
-/** Dải phim nghiêng 3 ảnh (lỗ phim cắt từ Figma) */
-function Strip({ name, holes, photos }: { name: string; holes: string; photos: Theme4Data["photos"] }) {
+/** Dải phim nghiêng chạy vô tận: 1 chu kỳ = 6 ảnh, lặp 4 lần để luôn phủ kín bề ngang (hướng chạy: styles) */
+function Strip({ name, photos }: { name: string; photos: Theme4Data["photos"] }) {
+  const shots = Array.from({ length: 4 }, () => photos).flat();
   return (
     <div className={`t4-strip x-${name}`}>
-      {photos.map((p, i) => (
-        <Photo key={i} photo={p} />
-      ))}
-      <img className="t4-strip__holes" src={deco(holes)} alt="" aria-hidden loading="lazy" />
+      <div className="t4-strip__track">
+        {shots.map((p, i) => (
+          <Photo key={i} photo={p} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -41,6 +76,7 @@ export default function Album({ data, photoAt }: { data: Theme4Data; photoAt: At
   const { back, home, open } = useNav();
   const { her, him, since } = data;
   const count = Math.min(data.album.length, ALBUM_SIZE) || ALBUM_SIZE;
+  const page = useReveal();
   const stamp = data.stamp || (since ? `${MONTHS[Number(since.m) - 1]} ${since.y.slice(2)}` : "");
 
   return (
@@ -58,7 +94,7 @@ export default function Album({ data, photoAt }: { data: Theme4Data; photoAt: At
         </button>
       </header>
 
-      <div className="t4-album__page">
+      <div ref={page} className="t4-album__page" data-reveal>
         {/* nền giấy + viền xé giữa các phần */}
         <span className="t4-album__sand" aria-hidden />
         <span className="t4-album__sage" aria-hidden />
@@ -124,10 +160,10 @@ export default function Album({ data, photoAt }: { data: Theme4Data; photoAt: At
           <p className="x-kicker">
             02<i>/</i>Ảnh từ máy phim
           </p>
-          <Strip name="film1" holes="film-holes-a" photos={[photoAt(6), photoAt(7), photoAt(8)]} />
+          <Strip name="film1" photos={[photoAt(6), photoAt(7), photoAt(8), photoAt(9), photoAt(10), photoAt(11)]} />
           <Deco name="camera" src={sticker("camera")} />
           <p className="x-note">Nhặt một chút nắng</p>
-          <Strip name="film2" holes="film-holes-b" photos={[photoAt(9), photoAt(10), photoAt(11)]} />
+          <Strip name="film2" photos={[photoAt(9), photoAt(10), photoAt(11), photoAt(6), photoAt(7), photoAt(8)]} />
           <Deco name="heart2" src={deco("heart-hand-gold")} />
         </div>
 

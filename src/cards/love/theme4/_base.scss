@@ -43,6 +43,35 @@ $hand: var(--t4-hand), "Caveat", cursive;
   }
 }
 
+/**
+ * Toạ độ y thiết kế trên màn "vừa khung" (.is-fit), dời theo độ chênh chiều cao màn thật so với 874:
+ * --dy < 0 khi màn thấp hơn thiết kế (iPhone có thanh địa chỉ), > 0 khi cao hơn.
+ * $f = 0: bám mép trên (không dời) · 1: bám mép dưới (dời đủ --dy) · giữa: dời một phần.
+ */
+@function y($v, $f: 0) {
+  @if $f == 0 {
+    @return u($v);
+  }
+  @return calc(#{$v} * var(--u) + #{$f} * var(--dy, 0px));
+}
+
+/** at() nhưng y dời theo chiều cao màn (xem y()) */
+@mixin fit-at($x, $y, $f, $w: null, $h: null, $rot: null) {
+  @include at($x, $y, $w, $h, $rot);
+  top: y($y, $f);
+}
+
+/**
+ * Vùng giữa co giãn của màn .is-fit (khung phim, phong bì, đĩa nhạc…): chiếm từ y=$a (dời $fa) tới y=$b (dời $fb).
+ * Bên trong (.t4-stage__in) dùng toạ độ thiết kế tính từ $a; màn thấp thì cả vùng thu nhỏ đều lại cho vừa,
+ * căn giữa — chữ và nút ở trên/dưới giữ nguyên cỡ.
+ */
+@mixin stage($a, $b, $fa, $fb) {
+  top: y($a, $fa);
+  height: calc(#{$b - $a} * var(--u) + #{$fb - $fa} * var(--dy, 0px));
+  --stage-h: #{$b - $a};
+}
+
 @mixin type($family, $weight, $size, $lh, $ls: 0) {
   font-family: $family;
   font-weight: $weight;
@@ -58,11 +87,11 @@ $hand: var(--t4-hand), "Caveat", cursive;
 }
 
 /** Khối chữ căn giữa cả bề ngang tại toạ độ y */
-@mixin center-line($y) {
+@mixin center-line($y, $f: 0) {
   position: absolute;
   left: 0;
   right: 0;
-  top: u($y);
+  top: y($y, $f);
   text-align: center;
 }
 

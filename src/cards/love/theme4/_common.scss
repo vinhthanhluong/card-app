@@ -67,6 +67,58 @@
   background: $ink;
 }
 
+/*
+ * Màn "vừa khung" (trang chính, bìa album, hộp thư, nhạc): cao đúng bằng màn thật thay vì 874px thiết kế.
+ * --dy = chênh lệch chiều cao (âm trên iPhone có thanh địa chỉ) → chữ/nút trên giữ chỗ, chữ/nút dưới bám đáy,
+ * vùng hình ở giữa (.t4-stage) thu nhỏ cho vừa. Màn quá thấp (< 554px thiết kế) thì vẫn cuộn được.
+ */
+.is-fit {
+  --vh: 100vh;
+  --dy: clamp(#{u(-320)}, var(--vh) - #{u(874)}, #{u(220)});
+  height: calc(#{u(874)} + var(--dy));
+  min-height: 0;
+
+  @supports (height: 100svh) {
+    --vh: 100svh;
+  }
+}
+// trong lớp phủ (cố định, khoá cuộn trang) dùng chiều cao hiện tại của màn
+.t4-layer .is-fit {
+  @supports (height: 100dvh) {
+    --vh: 100dvh;
+  }
+}
+
+/* vùng giữa co giãn của màn .is-fit (vị trí: mixin stage()) */
+.t4-stage {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  container-type: size;
+  pointer-events: none;
+  // đơn vị riêng: nhỏ lại khi vùng thấp hơn thiết kế (cqh = chiều cao vùng)
+  --su: min(var(--u), 100cqh / var(--stage-h));
+
+  @supports not (height: 1cqh) {
+    --su: var(--u);
+  }
+}
+.t4-stage__in {
+  --u: var(--su);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: u(402);
+  height: calc(var(--stage-h) * var(--u));
+  transform: translate(-50%, -50%);
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+/* ---------- Chuyển cảnh giữa các màn: chỉ hiện dần / mờ dần (nhẹ nhàng) ---------- */
+
 /* màn phụ phủ lên trang chính, cuộn riêng */
 .t4-layer {
   position: fixed;
@@ -77,17 +129,67 @@
   overscroll-behavior: contain;
   background: $deep;
   outline: none;
-  animation: t4-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  // vào: hiện dần
+  animation: t4-fade 0.5s ease-out backwards;
+
+  // đóng: mờ dần (xong mới gỡ khỏi DOM)
+  &[data-leaving] {
+    pointer-events: none;
+    animation: t4-fade-out 0.4s ease-in both;
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    animation: none;
+    &,
+    &[data-leaving] {
+      animation: none;
+    }
   }
 }
 
-@keyframes t4-enter {
+@keyframes t4-fade {
   from {
     opacity: 0;
-    transform: translateY(u(24));
+  }
+}
+// tên riêng: đổi sang animation khác tên thì trình duyệt mới chạy lại từ đầu (và báo animationend để gỡ màn)
+@keyframes t4-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* con số đếm lên: số cuối (ẩn) giữ chỗ, số đang chạy đè lên, căn phải */
+.t4-count {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+  > span {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+  &__ghost {
+    visibility: hidden;
+  }
+}
+/* chỉ dành cho trình đọc màn hình */
+.t4-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* sao lấp lánh: phóng to / thu nhỏ (hộp thư, nhạc) */
+@keyframes t4-twinkle {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: 1.35;
+    opacity: 0.75;
   }
 }
 

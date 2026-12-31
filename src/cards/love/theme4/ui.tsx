@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, use, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, use, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Photo as PhotoData } from "./data";
 
 /** Hình cắt từ Figma: public/cards/love/theme4/{icons,deco,img} */
@@ -11,8 +11,18 @@ export const sticker = (name: string) => `${ASSET}/img/${name}.png`;
 
 /* ---------- Điều hướng giữa các màn hình (trang chính luôn nằm dưới cùng) ---------- */
 
-export type Screen = "cover" | "album" | "story" | "mailbox" | "letter" | "reply" | "player";
-type Nav = { stack: Screen[]; open: (s: Screen) => void; back: () => void; home: () => void };
+export type Screen = "album" | "story" | "mailbox" | "letter" | "reply" | "player";
+/** Màn đang đóng (chạy hiệu ứng thoát xong mới gỡ): `at` = vị trí trong ngăn xếp lúc còn mở */
+export type Closing = { screen: Screen; at: number };
+type Nav = {
+  stack: Screen[];
+  closing: Closing[];
+  /** hiệu ứng thoát của màn `at` chạy xong → gỡ hẳn */
+  closed: (at: number) => void;
+  open: (s: Screen) => void;
+  back: () => void;
+  home: () => void;
+};
 const NavCtx = createContext<Nav | null>(null);
 
 export function useNav() {
@@ -21,17 +31,32 @@ export function useNav() {
   return nav;
 }
 
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 /**
  * Mỗi màn mở thêm một mục lịch sử trình duyệt → nút Back của điện thoại quay lại màn trước
- * (không thoát khỏi thiệp).
+ * (không thoát khỏi thiệp). Màn bị đóng không gỡ ngay mà chuyển sang `closing` để chạy hiệu ứng thoát.
  */
 export function NavProvider({ children }: { children: ReactNode }) {
   const [stack, setStack] = useState<Screen[]>([]);
+  const [closing, setClosing] = useState<Closing[]>([]);
+
+  const stackRef = useRef(stack);
+  useEffect(() => {
+    stackRef.current = stack;
+  }, [stack]);
 
   useEffect(() => {
     const onPop = (e: PopStateEvent) => {
       const depth = typeof e.state?.t4 === "number" ? e.state.t4 : 0;
-      setStack((s) => s.slice(0, depth));
+      const s = stackRef.current;
+      if (s.length <= depth) return;
+      if (!reduceMotion()) {
+        const gone = s.slice(depth).map((screen, i) => ({ screen, at: depth + i }));
+        setClosing((c) => [...c.filter((x) => x.at < depth), ...gone]);
+      }
+      stackRef.current = s.slice(0, depth);
+      setStack(stackRef.current);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -39,10 +64,14 @@ export function NavProvider({ children }: { children: ReactNode }) {
 
   const nav: Nav = {
     stack,
+    closing,
+    closed: (at) => setClosing((c) => c.filter((x) => x.at !== at)),
     open: (s) => {
       if (stack[stack.length - 1] === s) return;
       const next = [...stack, s];
       window.history.pushState({ ...window.history.state, t4: next.length }, "");
+      // màn cũ ở cùng vị trí còn đang thoát → gỡ luôn để không trùng key
+      setClosing((c) => c.filter((x) => x.at < stack.length));
       setStack(next);
     },
     back: () => (stack.length ? window.history.back() : undefined),
@@ -145,3 +174,46 @@ export function useDays(iso?: string) {
 }
 
 export const fmtNumber = (n: number) => n.toLocaleString("vi-VN");
+
+/**
+ * Đếm từ 0 lên `target` (nhanh rồi chậm dần) trong `ms`, sau `delay`. Chạy một lần; về sau `target` đổi
+ * (qua ngày mới) thì nhảy thẳng tới số mới. Máy bật giảm chuyển động: hiện luôn số cuối.
+ */
+export function useCountUp(target: number | null, ms = 1800, delay = 0) {
+  const [n, setN] = useState(0);
+  const done = useRef(false);
+  useEffect(() => {
+    if (target === null) return;
+    const instant = done.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const t0 = performance.now() + (instant ? 0 : delay);
+    const tick = (t: number) => {
+      const p = instant ? 1 : Math.min(1, Math.max(0, (t - t0) / ms));
+      setN(Math.round(target * (p === 1 ? 1 : 1 - Math.pow(2, -10 * p))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else done.current = true;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms, delay]);
+  return n;
+}
+
+/**
+ * Con số đếm lên. Giữ sẵn chỗ bằng số cuối (ẩn) để chữ xung quanh không xô lệch khi số dài dần;
+ * trình đọc màn hình chỉ đọc số cuối.
+ */
+export function CountUp({ value, delay = 0 }: { value: number; delay?: number }) {
+  const n = useCountUp(value, 1800, delay);
+  return (
+    <span className="t4-count">
+      <span className="t4-count__ghost" aria-hidden>
+        {fmtNumber(value)}
+      </span>
+      <span className="t4-count__live" aria-hidden>
+        {fmtNumber(n)}
+      </span>
+      <span className="t4-sr">{fmtNumber(value)}</span>
+    </span>
+  );
+}

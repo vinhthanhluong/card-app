@@ -73,6 +73,9 @@ const DEMO: Theme4Data = {
   milestones: [
     { date: "17.06.2023", title: "Lần đầu đi ngắm biển", photo: A3 },
     { date: "17.06.2024", title: "Một năm, hai chiếc vé tàu", photo: A5 },
+    // 2 mốc thêm (thiết kế có 3) để xem danh sách cuộn khi nhiều hơn 3 mốc
+    { date: "24.12.2024", title: "Giáng sinh đầu tiên xa nhà", photo: img("album-10", "Hai ly cà phê") },
+    { date: "14.02.2025", title: "Chuyến tàu đêm ra biển", photo: img("album-14", "Chung một khung hình") },
     { date: "17.06.2026", title: "Lại về con đường cũ", photo: A6 },
   ],
   letter: {

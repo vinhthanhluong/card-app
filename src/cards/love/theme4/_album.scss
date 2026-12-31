@@ -140,20 +140,39 @@ $print-shadow: 0 u(6) u(13) rgba(32, 27, 20, 0.2);
 }
 
 /* dải phim */
+/*
+ * Dải phim nghiêng chạy vô tận (slider): khung giữ vị trí + góc thiết kế, bên trong là băng phim dài
+ * 4 chu kỳ (--P = 6 khung, cũng là bội của bước lỗ phim 13) trôi ngang, dời đúng 1 chu kỳ rồi lặp.
+ * Lỗ phim 7×6 cách 13 (màu giấy) vẽ bằng CSS như hình film-holes cắt từ Figma.
+ */
 .t4-strip {
-  border-radius: u(2);
-  background: #121311;
-  box-shadow: 0 u(4) u(12) rgba(16, 16, 13, 0.21);
-  > .t4-photo {
+  --film-bg: #121311;
+  &__track {
     position: absolute;
-    top: u(16);
-    border-radius: u(2);
-  }
-  &__holes {
-    position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 0;
+    left: calc(var(--P) * var(--u) * -2);
     height: 100%;
+    display: flex;
+    gap: calc((var(--pitch) - var(--shot)) * var(--u));
+    padding: u(16) 0 0 u(5);
+    border-radius: u(2);
+    background:
+      repeating-linear-gradient(90deg, $sand 0 u(7), transparent u(7) u(13)) u(4) u(5) / 100% u(6) no-repeat,
+      repeating-linear-gradient(90deg, $sand 0 u(7), transparent u(7) u(13)) u(4) calc(100% - #{u(5)}) / 100% u(6) no-repeat,
+      var(--film-bg);
+    box-shadow: 0 u(4) u(12) rgba(16, 16, 13, 0.21);
+    will-change: transform;
+    animation: t4-film-r 42s linear infinite;
+
+    > .t4-photo {
+      flex: none;
+      width: calc(var(--shot) * var(--u));
+      height: var(--shot-h);
+      border-radius: u(2);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
   }
 }
 
@@ -350,37 +369,25 @@ $print-shadow: 0 u(6) u(13) rgba(32, 27, 20, 0.2);
       margin: 0 u(14);
     }
   }
+  // film1: trái → phải
   .x-film1 {
     @include at(-26, 148.2, 434, 190, -7);
-    > .t4-photo {
-      width: u(137.7);
-      height: u(158);
-      &:nth-child(1) {
-        left: u(5);
-      }
-      &:nth-child(2) {
-        left: u(147.7);
-      }
-      &:nth-child(3) {
-        left: u(290.3);
-      }
-    }
+    --P: 858; // 6 × 143 = 66 × 13
+    --pitch: 143;
+    --shot: 137.7;
+    --shot-h: #{u(158)};
   }
+  // film2: phải → trái
   .x-film2 {
     @include at(-13.2, 409.8, 453, 183, 6);
-    background: #101416;
-    > .t4-photo {
-      width: u(144);
-      height: u(151);
-      &:nth-child(1) {
-        left: u(5);
-      }
-      &:nth-child(2) {
-        left: u(154);
-      }
-      &:nth-child(3) {
-        left: u(303);
-      }
+    --film-bg: #101416;
+    --P: 897; // 6 × 149,5 = 69 × 13
+    --pitch: 149.5;
+    --shot: 144;
+    --shot-h: #{u(151)};
+    .t4-strip__track {
+      animation-name: t4-film-l;
+      animation-duration: 44s;
     }
   }
   .x-camera {
@@ -552,5 +559,92 @@ $print-shadow: 0 u(6) u(13) rgba(32, 27, 20, 0.2);
     gap: u(15);
     @include type($sans, 600, 14, 19, -0.2);
     color: $cream;
+  }
+}
+
+/* ================= Hiệu ứng album =================
+ * Từng món hiện dần khi cuộn tới (Album.tsx gắn [data-in], --d = độ trễ so le).
+ * Dùng translate / scale / rotate riêng (không đụng transform) để giữ nguyên góc nghiêng thiết kế.
+ */
+$reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+$stickers: ".x-seagull, .x-seagull2, .x-shell, .x-starfish1, .x-starfish2, .x-compass, .x-sailboat, .x-lighthouse, .x-camera, .x-bottle";
+
+@media (prefers-reduced-motion: no-preference) {
+  .t4-album__page[data-reveal] .t4-album__s > * {
+    transition:
+      opacity 0.9s $reveal-ease,
+      translate 0.9s $reveal-ease,
+      scale 0.9s $reveal-ease;
+    transition-delay: var(--d, 0ms);
+
+    &:not([data-in]) {
+      opacity: 0;
+      translate: 0 u(30);
+      scale: 0.94;
+    }
+  }
+
+  // ảnh in / dải phim / bưu thiếp đặt xuống như vừa dán: hơi lệch rồi về đúng góc
+  .t4-album__page[data-reveal] .t4-album__s > :is(.t4-print, .t4-strip, .x-postcard, .t4-stamp):not([data-in]) {
+    rotate: -4deg;
+    scale: 1.08;
+    translate: 0 u(14);
+  }
+  .t4-album__page[data-reveal] .t4-album__s > :is(.t4-print, .t4-strip, .x-postcard, .t4-stamp) {
+    transition-property: opacity, translate, scale, rotate;
+    transition-duration: 1s;
+  }
+
+  // ảnh "rửa phim": từ trắng mờ, ngả vàng → ra đủ màu
+  .t4-album__s > [data-in] .t4-photo,
+  .t4-album__s > .t4-photo[data-in] {
+    animation: t4-develop 2.2s ease-out var(--d, 0ms) backwards;
+  }
+
+  // sticker trôi nhẹ sau khi hiện (hải âu bay chậm, các món khác bồng bềnh)
+  .t4-album__s > :is(#{$stickers})[data-in] {
+    animation: t4-bob 5.5s ease-in-out calc(var(--d, 0ms) + 0.9s) infinite;
+  }
+  .t4-album__s > :is(.x-seagull, .x-seagull2)[data-in] {
+    animation-name: t4-glide;
+    animation-duration: 7s;
+  }
+  .t4-album__s > :is(.x-starfish1, .x-starfish2, .x-shell)[data-in] {
+    animation-duration: 4.5s;
+  }
+}
+
+@keyframes t4-develop {
+  from {
+    filter: sepia(0.7) saturate(0.25) brightness(1.75) contrast(0.6) blur(u(1.5));
+  }
+  40% {
+    filter: sepia(0.35) saturate(0.6) brightness(1.25) contrast(0.85) blur(0);
+  }
+}
+@keyframes t4-bob {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 u(-6);
+    rotate: 4deg;
+  }
+}
+@keyframes t4-glide {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  35% {
+    translate: u(10) u(-8);
+    rotate: -3deg;
+  }
+  70% {
+    translate: u(-6) u(-3);
+    rotate: 2deg;
   }
 }

@@ -2,11 +2,14 @@
 
 /* ================= Trang chính ================= */
 .t4-main {
+  // ảnh lớn thấp đi đúng bằng phần màn bị thiếu (chữ + nút bên dưới bám đáy màn)
   &__hero {
-    @include at(0, 0, 402, 542);
+    @include at(0, 0, 402);
+    height: calc(#{u(542)} + var(--dy));
   }
   &__shade {
     @include shade(551, rgba(6, 24, 23, 0.533) 0%, rgba(11, 22, 12, 0) 20%, rgba(9, 38, 41, 0) 60%, rgba(9, 38, 41, 0.596) 80%, $ink 100%);
+    height: calc(#{u(551)} + var(--dy));
   }
 
   &__brand {
@@ -39,19 +42,20 @@
   }
 
   &__frame {
-    @include at(0, 80, 402, 305);
+    @include at(0, 80, 402);
+    height: max(0px, #{u(305)} + var(--dy));
     z-index: 1;
   }
 
   &__date {
-    @include center-line(404);
+    @include center-line(404, 1);
     @include kicker(11, 15, 3);
     i {
       margin: 0 u(14);
     }
   }
   &__names {
-    @include center-line(433);
+    @include center-line(433, 1);
     @include type($display, 500, 65, 85);
     letter-spacing: -0.05em;
     white-space: nowrap;
@@ -59,7 +63,7 @@
     font-size: min(#{u(65)}, calc(var(--u) * 740 / var(--len, 9)));
   }
   &__rule {
-    @include center-line(531);
+    @include center-line(531, 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -71,7 +75,7 @@
     }
   }
   &__days {
-    @include center-line(578);
+    @include center-line(578, 1);
     margin: 0 auto;
     width: max-content;
     @include type($serif, 500, 18, 24, 0.3);
@@ -85,7 +89,7 @@
   }
 
   &__roll {
-    @include at(23, 651, 356, 76);
+    @include fit-at(23, 651, 1, 356, 76);
     z-index: 2;
     display: flex;
     align-items: center;
@@ -124,7 +128,7 @@
   }
 
   &__nav {
-    @include at(23, 759, 356, 82);
+    @include fit-at(23, 759, 1, 356, 82);
     display: grid;
     grid-template-columns: repeat(var(--n, 3), 1fr);
     &[data-count="2"] {
@@ -160,69 +164,108 @@
   }
 }
 
-/* ================= Bìa album ================= */
+/* ================= Bìa album (phủ lên album, kéo lên để mở) ================= */
+.t4-albumwrap {
+  position: relative;
+
+  > .t4-cover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
+    box-shadow: 0 u(24) u(48) rgba(0, 0, 0, 0.5);
+    will-change: transform;
+  }
+  // album bên dưới: lùi sau + tối khi bìa còn phủ, rõ dần theo tay kéo (--pull 0..1)
+  .t4-album {
+    transform-origin: 50% 0;
+    transition:
+      scale 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      filter 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  &[data-cover] .t4-album {
+    scale: calc(0.92 + 0.08 * var(--pull, 0));
+    filter: brightness(calc(0.45 + 0.55 * var(--pull, 0)));
+  }
+  &[data-dragging] .t4-album {
+    transition: none;
+  }
+}
+// bìa còn phủ: không cuộn album bên dưới
+.t4-layer:has(> .t4-albumwrap[data-cover]) {
+  overflow: hidden;
+}
+
 .t4-cover {
   &__bg {
-    @include at(0, 0, 402, 874);
+    @include at(0, 0, 402);
+    height: 100%;
   }
   &__shade {
     @include shade(874, rgba(9, 38, 41, 0.467) 0%, rgba(9, 38, 41, 0.224) 50%, rgba(9, 38, 41, 0.933) 100%);
-  }
-  &__swipe {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: u(742);
-    touch-action: pan-x;
-  }
-  &__film {
-    &.is-a {
-      @include at(-124.8, 185.1, 620, 246, -12);
-    }
-    &.is-b {
-      @include at(-107.4, 436.9, 600, 230, -12);
-    }
-  }
-  &__film-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
     height: 100%;
   }
-  &__shot {
+
+  // vùng 2 dải phim: thu nhỏ cho vừa màn thấp
+  &__stage {
+    @include stage(72, 640, 0, 1);
+  }
+  // dải phim = khung nghiêng như thiết kế; bên trong là băng phim dài 4 chu kỳ trôi ngang vô tận
+  &__film {
+    &.is-a {
+      --P: 1224; // 1 chu kỳ = 6 khung × 204 (cũng là bội của bước lỗ phim 18)
+      --pitch: 204;
+      @include at(-124.8, 113.1, 620, 246, -12);
+    }
+    &.is-b {
+      --P: 1188; // 6 khung × 198
+      --pitch: 198;
+      @include at(-107.4, 364.9, 600, 230, -12);
+    }
+  }
+  &__track {
     position: absolute;
-    top: u(17);
-    .is-a > & {
-      width: u(199);
+    top: 0;
+    left: calc(var(--P) * var(--u) * -2);
+    height: 100%;
+    display: flex;
+    gap: u(5);
+    padding: u(17) 0 0 u(4);
+    border-radius: u(3);
+    // nền phim đen + 2 hàng lỗ phim (8×6, cách 18) như hình cắt từ Figma
+    background:
+      repeating-linear-gradient(90deg, #e4d9bc 0 u(8), transparent u(8) u(18)) u(6) u(6) / 100% u(6) no-repeat,
+      repeating-linear-gradient(90deg, #e4d9bc 0 u(8), transparent u(8) u(18)) u(6) calc(100% - #{u(6)}) / 100% u(6) no-repeat,
+      #111;
+    will-change: transform;
+    animation: t4-film-r 48s linear infinite;
+
+    .is-b > & {
+      animation-name: t4-film-l;
+      animation-duration: 46s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  &__shot {
+    flex: none;
+    width: calc((var(--pitch) - 5) * var(--u));
+    .is-a & {
       height: u(212);
     }
-    .is-b > & {
-      width: u(192.3);
+    .is-b & {
       height: u(196);
-    }
-    .is-a > &.is-0 {
-      left: u(4);
-    }
-    .is-a > &.is-1 {
-      left: u(208);
-    }
-    .is-a > &.is-2 {
-      left: u(412);
-    }
-    .is-b > &.is-0 {
-      left: u(4);
-    }
-    .is-b > &.is-1 {
-      left: u(201.3);
-    }
-    .is-b > &.is-2 {
-      left: u(398.7);
     }
   }
 
   &__kicker {
-    @include center-line(648);
+    @include center-line(648, 1);
     @include kicker(11, 15, 1.8);
     color: $gold;
     b {
@@ -233,19 +276,31 @@
     }
   }
   &__title {
-    @include center-line(665);
+    @include center-line(665, 1);
     @include type($display, 500, 52, 68, -1.1);
   }
   &__hint {
-    @include at(189, 743);
+    @include fit-at(189, 743, 1);
     animation: t4-nudge 1.6s ease-in-out infinite;
     @media (prefers-reduced-motion: reduce) {
       animation: none;
     }
   }
   &__open {
-    @include at(82, 777, 238, 58);
+    @include fit-at(82, 777, 1, 238, 58);
     font-size: u(16);
+  }
+}
+
+// is-a: trái → phải · is-b: phải → trái (dời đúng 1 chu kỳ → vòng lặp liền)
+@keyframes t4-film-r {
+  to {
+    transform: translateX(calc(var(--P) * var(--u)));
+  }
+}
+@keyframes t4-film-l {
+  to {
+    transform: translateX(calc(var(--P) * var(--u) * -1));
   }
 }
 
@@ -258,31 +313,50 @@
 /* ================= Dấu mốc ================= */
 .t4-story {
   height: auto;
-  min-height: max(100svh, #{u(874)});
-  padding: u(464) u(20) u(40);
+  min-height: calc(#{u(874)} + var(--dy));
+  padding: calc(#{u(464)} + 0.5 * var(--dy)) u(20) u(40);
 
+  // màn thấp: phần ảnh + số ngày ở trên thấp bớt một nửa phần thiếu
   &__bg {
-    @include at(0, 0, 402, 390);
+    @include at(0, 0, 402);
+    height: calc(#{u(390)} + 0.5 * var(--dy));
   }
   &__shade {
     @include shade(392, rgba(9, 38, 41, 0.667) 0%, rgba(9, 38, 41, 0) 33%, rgba(9, 38, 41, 0.259) 67%, $ink 100%);
+    height: calc(#{u(392)} + 0.5 * var(--dy));
   }
   &__count .t4-kicker {
-    @include center-line(263);
+    @include center-line(263, 0.5);
   }
   &__days {
-    @include center-line(282);
+    @include center-line(282, 0.5);
     @include type($display, 500, 78, 101, -1.1);
     color: $gold;
   }
   &__unit {
-    @include center-line(398);
+    @include center-line(398, 0.5);
     @include type($serif, 500, 21, 28, -0.1);
   }
 
   &__list {
     position: relative;
     list-style: none;
+
+    // hơn 3 mốc: khung cao 3 mốc (lộ một chút mốc thứ 4), cuộn bên trong, mờ dần ở mép dưới
+    &[data-scroll] {
+      max-height: u(292);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: u(36);
+      scrollbar-width: thin;
+      scrollbar-color: rgba($gold, 0.5) transparent;
+      -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - #{u(48)}), transparent);
+      mask-image: linear-gradient(180deg, #000 calc(100% - #{u(48)}), transparent);
+      &:focus-visible {
+        outline: u(2) solid $gold;
+        outline-offset: u(4);
+      }
+    }
 
     li {
       position: relative;
@@ -353,51 +427,72 @@
 /* ================= Hộp thư (phong bì) ================= */
 .t4-mailbox {
   &__bg {
-    @include at(0, 0, 402, 874);
+    @include at(0, 0, 402);
+    height: 100%;
   }
   &__shade {
     @include shade(874, rgba(9, 38, 41, 0.651) 0%, rgba(9, 38, 41, 0.208) 33%, rgba(9, 38, 41, 0.659) 67%, $ink 100%);
+    height: 100%;
   }
   &__title {
-    @include center-line(145);
+    @include center-line(145, 0.2);
     @include type($display, 500, 43, 56, -1.1);
     white-space: nowrap;
     // tên dài: chữ nhỏ lại cho vừa một dòng
     font-size: min(#{u(43)}, calc(var(--u) * 740 / var(--len, 10)));
   }
   &__meta {
-    @include center-line(219);
+    @include center-line(219, 0.2);
     @include kicker(11, 15, 1.8);
     color: $cream;
     i {
       margin: 0 u(16);
     }
   }
+  // sao + phong bì (toạ độ tính từ y=250)
+  &__stage {
+    @include stage(250, 622, 0.2, 0.7);
+  }
   &__star {
+    animation: t4-twinkle 2.4s ease-in-out infinite;
     &.is-a {
-      @include at(51, 303);
+      @include at(51, 53);
       width: u(34) !important;
       height: u(34) !important;
     }
     &.is-b {
-      @include at(312, 553);
+      @include at(312, 303);
       width: u(44) !important;
       height: u(44) !important;
+      animation-delay: -1.2s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
     }
   }
   &__envelope {
-    @include at(35, 368.3, 318, 212, -4);
+    @include at(35, 118.3, 318, 212, -4);
     border-radius: u(8);
-    background: #d3b285;
-    box-shadow: 0 u(18) u(32) rgba(32, 23, 11, 0.278);
     transition:
       transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.6s;
+  }
+  // lắc trái phải từng đợt (rồi nghỉ), quanh tâm phong bì
+  &__shake {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #d3b285;
+    box-shadow: 0 u(18) u(32) rgba(32, 23, 11, 0.278);
+    animation: t4-shake 2.8s ease-in-out infinite;
 
     > img {
       width: 100%;
       height: 100%;
       border-radius: inherit;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
     }
   }
   &__seal {
@@ -421,11 +516,11 @@
     }
   }
   &__hint {
-    @include center-line(631);
+    @include center-line(631, 0.7);
     @include type($sans, 600, 15, 20, -0.3);
   }
   &__open {
-    @include at(95, 760, 212, 57);
+    @include fit-at(95, 760, 1, 212, 57);
   }
 
   // mở thư: phong bì thẳng lại, nhấc lên rồi mờ, con dấu bung ra
@@ -433,9 +528,35 @@
     transform: rotate(0deg) translateY(u(-40)) scale(1.04);
     opacity: 0;
   }
+  &[data-opening] &__shake {
+    animation: none;
+  }
   &[data-opening] &__seal {
     animation: none;
     transform: scale(1.35);
+  }
+}
+
+@keyframes t4-shake {
+  0%,
+  26%,
+  100% {
+    transform: none;
+  }
+  4% {
+    transform: translateX(u(-7)) rotate(-3deg);
+  }
+  8% {
+    transform: translateX(u(7)) rotate(3deg);
+  }
+  12% {
+    transform: translateX(u(-5)) rotate(-2.2deg);
+  }
+  16% {
+    transform: translateX(u(4)) rotate(1.6deg);
+  }
+  20% {
+    transform: translateX(u(-2)) rotate(-0.8deg);
   }
 }
 
@@ -528,6 +649,12 @@
     border-radius: u(1);
     box-shadow: 0 u(5) u(14) rgba(87, 48, 31, 0.16);
     transform: rotate(-7deg);
+    // rung rinh như tấm ảnh dán băng keo trước gió (xoay quanh mép trên)
+    transform-origin: 50% 0;
+    animation: t4-sway 3.4s ease-in-out infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
     .t4-photo {
       height: u(139);
       border-radius: u(1);
@@ -562,14 +689,20 @@
 /* ================= Nghe nhạc ================= */
 .t4-player {
   &__bg {
-    @include at(0, 0, 402, 562);
+    @include at(0, 0, 402);
+    height: calc(#{u(562)} + 0.8 * var(--dy));
   }
   &__shade {
     @include shade(566, rgba(9, 38, 41, 0.859) 0%, rgba(9, 38, 41, 0.776) 33%, rgba(9, 38, 41, 0.714) 67%, $ink 100%);
+    height: calc(#{u(566)} + 0.8 * var(--dy));
   }
 
+  // đĩa + sao (toạ độ tính từ y=72): thu nhỏ cho vừa màn thấp
+  &__stage {
+    @include stage(72, 450, 0, 0.8);
+  }
   &__disc {
-    @include at(40, 114, 322, 322);
+    @include at(40, 42, 322, 322);
     border-radius: 50%;
   }
   &__ring {
@@ -618,20 +751,25 @@
     background: #f7f4e8;
   }
   &__star {
+    animation: t4-twinkle 2.6s ease-in-out infinite;
     &.is-a {
-      @include at(303, 121);
+      @include at(303, 49);
       width: u(37) !important;
       height: u(37) !important;
     }
     &.is-b {
-      @include at(48, 371);
+      @include at(48, 299);
       width: u(20) !important;
       height: u(20) !important;
+      animation-delay: -1.3s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
     }
   }
 
   &__title {
-    @include center-line(457);
+    @include center-line(457, 0.8);
     padding: 0 u(20);
     @include type($display, 500, 34, 44, -0.8);
     white-space: nowrap;
@@ -639,13 +777,13 @@
     text-overflow: ellipsis;
   }
   &__sub {
-    @include center-line(514);
+    @include center-line(514, 0.8);
     @include type($sans, 500, 14, 19, -0.2);
     color: $muted;
   }
 
   &__wave {
-    @include at(30, 572, 342, 48);
+    @include fit-at(30, 572, 0.8, 342, 48);
     cursor: pointer;
     img {
       position: absolute;
@@ -661,7 +799,7 @@
     }
   }
   &__time {
-    @include at(30, 630, 344);
+    @include fit-at(30, 630, 0.8, 344);
     display: flex;
     justify-content: space-between;
     @include type($sans, 600, 12, 16);
@@ -673,7 +811,7 @@
   }
   &__skip {
     position: absolute;
-    top: u(684);
+    top: y(684, 0.8);
     width: u(55);
     height: u(55);
     border-radius: 50%;
@@ -694,7 +832,7 @@
     }
   }
   &__play {
-    @include at(162, 672, 78, 78);
+    @include fit-at(162, 672, 0.8, 78, 78);
     display: grid;
     place-items: center;
     border-radius: 50%;
@@ -721,7 +859,7 @@
   }
 
   &__track {
-    @include center-line(810);
+    @include center-line(810, 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -733,6 +871,19 @@
     i {
       margin: 0 u(14);
     }
+  }
+}
+
+@keyframes t4-sway {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  30% {
+    transform: rotate(-3.5deg);
+  }
+  65% {
+    transform: rotate(-9.5deg);
   }
 }
 

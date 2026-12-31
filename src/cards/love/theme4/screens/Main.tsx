@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { useMusic } from "@/cards/shared/music";
 import { ALBUM_SIZE, type Theme4Data } from "../data";
-import { fmtNumber, Icon, Photo, useDays, useNav } from "../ui";
+import { CountUp, Icon, Photo, useDays, useNav } from "../ui";
 
 /** Trang chính: ảnh lớn, tên hai người, số ngày bên nhau, cuộn phim (album) và 3 lối vào */
 export default function Main({ data, photoAt }: { data: Theme4Data; photoAt: (i: number) => Theme4Data["photos"][number] }) {
@@ -14,7 +14,7 @@ export default function Main({ data, photoAt }: { data: Theme4Data; photoAt: (i:
   const count = Math.min(data.album.length, ALBUM_SIZE) || ALBUM_SIZE;
 
   return (
-    <section className="t4-screen t4-main">
+    <section className="t4-screen t4-main is-fit">
       <Photo photo={photoAt(0)} className="t4-main__hero" priority />
       <div className="t4-main__shade" aria-hidden />
       <div className="t4-paper" aria-hidden />
@@ -36,7 +36,7 @@ export default function Main({ data, photoAt }: { data: Theme4Data; photoAt: (i:
       </button>
 
       {/* chạm vào ảnh lớn cũng mở album */}
-      <button type="button" className="t4-main__frame" onClick={() => open("cover")} aria-label="Mở album" />
+      <button type="button" className="t4-main__frame" onClick={() => open("album")} aria-label="Mở album" />
 
       <div className="t4-main__memory">
         {data.since ? (
@@ -58,13 +58,19 @@ export default function Main({ data, photoAt }: { data: Theme4Data; photoAt: (i:
         </div>
         {data.since ? (
           <button type="button" className="t4-main__days" onClick={() => open("story")}>
-            {days === null ? "\u00a0" : `${fmtNumber(days)} ngày bên nhau`}
+            {days === null ? (
+              "\u00a0"
+            ) : (
+              <>
+                <CountUp value={days} delay={500} /> ngày bên nhau
+              </>
+            )}
             <Icon name="chevron-right" />
           </button>
         ) : null}
       </div>
 
-      <button type="button" className="t4-main__roll" onClick={() => open("cover")}>
+      <button type="button" className="t4-main__roll" onClick={() => open("album")}>
         <Photo photo={photoAt(1)} className="t4-main__thumb" />
         <span className="t4-main__roll-text">
           <b>Cuộn phim mùa hạ</b>

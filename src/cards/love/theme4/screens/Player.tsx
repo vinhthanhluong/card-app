@@ -48,22 +48,26 @@ export default function Player({ cover, track }: { cover: PhotoData; track: Trac
   };
 
   return (
-    <section className="t4-screen t4-player">
+    <section className="t4-screen t4-player is-fit">
       <Photo photo={cover} className="t4-player__bg" />
       <div className="t4-player__shade" aria-hidden />
       <div className="t4-paper" aria-hidden />
       <TopBar title="Nhạc phim" right="home" />
 
-      <button type="button" className="t4-player__disc t4-music" data-on={playing} onClick={toggle} aria-label={want ? "Dừng nhạc" : "Phát nhạc"}>
-        <span className="t4-player__ring" aria-hidden />
-        <span className="t4-player__vinyl">
-          <img src={deco("vinyl")} alt="" aria-hidden draggable={false} />
-          <Photo photo={cover} className="t4-player__label" />
-          <span className="t4-player__hole" />
-        </span>
-      </button>
-      <Icon name="star" className="t4-player__star is-a" />
-      <Icon name="star" className="t4-player__star is-b" />
+      <div className="t4-stage t4-player__stage">
+        <div className="t4-stage__in">
+          <button type="button" className="t4-player__disc t4-music" data-on={playing} onClick={toggle} aria-label={want ? "Dừng nhạc" : "Phát nhạc"}>
+            <span className="t4-player__ring" aria-hidden />
+            <span className="t4-player__vinyl">
+              <img src={deco("vinyl")} alt="" aria-hidden draggable={false} />
+              <Photo photo={cover} className="t4-player__label" />
+              <span className="t4-player__hole" />
+            </span>
+          </button>
+          <Icon name="star" className="t4-player__star is-a" />
+          <Icon name="star" className="t4-player__star is-b" />
+        </div>
+      </div>
 
       <h2 className="t4-player__title">{title}</h2>
       <p className="t4-player__sub">{track.sub}</p>
