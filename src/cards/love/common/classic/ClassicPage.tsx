@@ -3,6 +3,7 @@ import { imgUrl, type WpImage } from "@/cards/shared/acf";
 import { WP_ORIGIN } from "@/cards/shared/wp";
 import type { LoveCard } from "../../types";
 import LockGate from "@/cards/shared/LockGate";
+import { MusicProvider } from "@/cards/shared/music";
 import OtpLock from "../OtpLock";
 import Header from "./Header";
 import Main from "./Main";
@@ -23,6 +24,8 @@ const FONTS =
  * Css theme + font Google nằm trong LockGate: màn OTP không phải chờ chúng; LockGate mở (lúc khách đang nhập mã)
  * thì mới tải, React chờ css tải xong mới hiện trang chính.
  * (truyền qua prop css của LockGate, xem lý do ở đó)
+ * Nhạc nền (MusicProvider) bọc ngoài LockGate: iframe tải ngay từ đầu để kịp mồi trong lần chạm mở khoá,
+ * nhập đúng mã thì tự phát (xem shared/music.tsx); popup "Our Song" trong Header chỉ là giao diện.
  */
 export default function ClassicPage({
   theme,
@@ -44,6 +47,21 @@ export default function ClassicPage({
   const { acf } = card;
   const otp = acf.otp_number ? String(acf.otp_number) : "";
   const css = `${ASSETS}/css/${theme}.css`;
+  const music = acf.id_music || "";
+
+  const gate = (
+    <LockGate locked={Boolean(otp)} css={[FONTS, css]}>
+      <Header title={card.title} musicUrl={music || undefined} artwork={imgUrl(images[0]) || undefined} />
+      <MainFrame>
+        <Main theme={theme} images={images} male={acf.love_male} female={acf.love_female} zodiac={card.zodiac_labels} slot={mainSlot} />
+        <LazyPanels>{children}</LazyPanels>
+      </MainFrame>
+
+      <footer id="footer">
+        <address>Copyright &copy; LOVE CARD since 2025</address>
+      </footer>
+    </LockGate>
+  );
 
   return (
     <>
@@ -54,17 +72,13 @@ export default function ClassicPage({
 
       <PanelProvider>
         <div id="wrapper">
-          <LockGate locked={Boolean(otp)} css={[FONTS, css]}>
-            <Header title={card.title} musicUrl={acf.id_music || undefined} artwork={imgUrl(images[0]) || undefined} />
-            <MainFrame>
-              <Main theme={theme} images={images} male={acf.love_male} female={acf.love_female} zodiac={card.zodiac_labels} slot={mainSlot} />
-              <LazyPanels>{children}</LazyPanels>
-            </MainFrame>
-
-            <footer id="footer">
-              <address>Copyright &copy; LOVE CARD since 2025</address>
-            </footer>
-          </LockGate>
+          {music ? (
+            <MusicProvider url={music} locked={Boolean(otp)} progress ignore=".hd-sound, .music-wrapper">
+              {gate}
+            </MusicProvider>
+          ) : (
+            gate
+          )}
 
           {otp ? <OtpLock code={otp} /> : null}
         </div>

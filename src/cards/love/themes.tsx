@@ -1,10 +1,13 @@
-import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { LoveCard } from "./types";
+import Theme1 from "./theme1";
+import Theme2 from "./theme2";
+import Theme3 from "./theme3";
 
 /**
  * Các theme của thiệp love (term của taxonomy love_theme trên WP → component).
- * Import động: mỗi trang chỉ nạp code + css của đúng theme đang dùng.
+ * Import thường (không dùng next/dynamic): theme là server component, trình duyệt vẫn chỉ tải JS client của đúng theme
+ * đang hiển thị. next/dynamic ở đây làm bước kiểm tra "instant" của next dev báo lỗi "module factory is not available".
  *
  * Thêm theme (vd theme4):
  *   1. Tạo thư mục src/cards/love/theme4: index.tsx + styles.scss (npm run css:card tự build ra
@@ -14,9 +17,9 @@ import type { LoveCard } from "./types";
  *   3. WP: thêm term "theme4" trong Love Card → Theme
  */
 export const LOVE_THEMES: Record<string, ComponentType<{ card: LoveCard }>> = {
-  theme1: dynamic(() => import("./theme1")),
-  theme2: dynamic(() => import("./theme2")),
-  theme3: dynamic(() => import("./theme3")),
+  theme1: Theme1,
+  theme2: Theme2,
+  theme3: Theme3,
 };
 
 /** Theme dùng khi thiệp chưa chọn theme / theme không tồn tại */

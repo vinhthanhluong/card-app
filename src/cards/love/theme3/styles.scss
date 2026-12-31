@@ -1902,17 +1902,6 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
       }
     }
   }
-
-  /* player SoundCloud thật: kích thước bình thường nhưng đặt ngoài màn hình (khung 1px dễ bị trình duyệt chặn phát) */
-  iframe {
-    position: fixed;
-    top: 0;
-    left: -9999px;
-    width: 300px;
-    height: 166px;
-    border: 0;
-    pointer-events: none;
-  }
 }
 
 @keyframes love-eq {

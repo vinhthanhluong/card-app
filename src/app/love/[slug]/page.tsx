@@ -12,6 +12,9 @@ import { getLoveTheme } from "@/cards/love/themes";
  * (React còn cố ý chờ thêm ~300ms trước khi hiện phần stream). Dữ liệu làm mới theo cacheLife của getLoveCard.
  */
 export const ensureStatic = "navigation";
+// Thiệp luôn mở trực tiếp (link/QR), không chuyển qua lại bằng <Link>: tắt kiểm tra "instant navigation"
+// (nó đòi bọc params trong <Suspense> — sẽ thêm lại độ trễ ~300ms khi hiện). Trang vẫn tĩnh nhờ ensureStatic.
+export const instant = false;
 
 export async function generateStaticParams() {
   // Cache Components cần ít nhất 1 param; WP lỗi / chưa có thiệp → param giả (notFound bên dưới)

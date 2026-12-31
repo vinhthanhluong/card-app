@@ -81,7 +81,7 @@ export function useSoundCloud(frame: RefObject<HTMLIFrameElement | null>, { loop
   const ready = useRef(false);
   const want = useRef(false);
   const playing = useRef(false);
-  /** đang mồi (xem prime): PLAY tới thì dừng, về đầu bài, trả âm lượng */
+  /** đang mồi (xem prime): PLAY tới thì dừng và trả âm lượng */
   const priming = useRef(false);
 
   useEffect(() => {
@@ -111,7 +111,6 @@ export function useSoundCloud(frame: RefObject<HTMLIFrameElement | null>, { loop
             w.pause();
             if (priming.current) {
               priming.current = false;
-              w.seekTo(0);
               w.setVolume(100);
             }
             return;

@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, type MouseEvent } from "react";
-import { preconnect, preload } from "react-dom";
-import { SC_API, soundCloudEmbed, useSoundCloud } from "@/cards/shared/soundcloud";
+import { useMusic } from "@/cards/shared/music";
 import { DecorativeHearts, MusicNote } from "./icons";
 
 /**
- * Popup "Our Song" của theme 1/2: điều khiển widget SoundCloud ẩn.
+ * Popup "Our Song" của theme 1/2: giao diện của nhạc nền. Phần chạy nhạc (iframe SoundCloud, tự bật sau khi mở khoá OTP)
+ * là <MusicProvider> (shared/music.tsx) bọc ngoài LockGate trong ClassicPage.
  * Mở popup là phát luôn; chỉ nút Pause mới dừng (đóng popup nhạc vẫn chạy). Hết bài thì dừng, về đầu bài.
  * Style: scss/component/_mp3.scss (.music-wrapper.show / .is-playing / .is-loading).
  */
@@ -77,19 +77,27 @@ function drawWave(canvas: HTMLCanvasElement, wave: number[], percent: number) {
   });
 }
 
-export default function MusicPlayer({ url, artwork, open, onClose }: { url: string; artwork?: string; open: boolean; onClose: () => void }) {
-  const frame = useRef<HTMLIFrameElement>(null);
+export default function MusicPlayer({ artwork, open, onClose }: { artwork?: string; open: boolean; onClose: () => void }) {
+  const sc = useMusic();
+  if (!sc) return null;
+  return <Player sc={sc} artwork={artwork} open={open} onClose={onClose} />;
+}
+
+function Player({
+  sc,
+  artwork,
+  open,
+  onClose,
+}: {
+  sc: NonNullable<ReturnType<typeof useMusic>>;
+  artwork?: string;
+  open: boolean;
+  onClose: () => void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const wave = useRef<number[] | null>(null);
-  const sc = useSoundCloud(frame, { progress: true });
   const { ready, want, playing, sound, duration, position, relative, error, play, pause, seek } = sc;
   const percent = relative * 100;
-
-  // mở sẵn kết nối tới các host của widget và tải trước api.js ngay từ HTML
-  preconnect("https://w.soundcloud.com");
-  preconnect("https://widget.sndcdn.com");
-  preconnect("https://api-widget.soundcloud.com");
-  preload(SC_API, { as: "script", fetchPriority: "high" });
 
   const redraw = useCallback(() => {
     if (canvas.current && wave.current) drawWave(canvas.current, wave.current, percent);
@@ -156,18 +164,6 @@ export default function MusicPlayer({ url, artwork, open, onClose }: { url: stri
       // bấm ra vùng nền để đóng
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <iframe
-        ref={frame}
-        id="sc-player"
-        width="100%"
-        height="166"
-        scrolling="no"
-        frameBorder="no"
-        allow="autoplay; encrypted-media"
-        style={{ display: "none" }}
-        src={soundCloudEmbed(url)}
-        title="Nhạc"
-      ></iframe>
 
       <p className="btn-back" id="btn-back" onClick={onClose}>
         quay lại

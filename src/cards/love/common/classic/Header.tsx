@@ -73,7 +73,7 @@ export default function Header({ title, musicUrl, artwork }: { title: string; mu
         </div>
       </div>
 
-      {musicUrl ? <MusicPlayer url={musicUrl} artwork={artwork} open={music} onClose={() => setMusic(false)} /> : null}
+      {musicUrl ? <MusicPlayer artwork={artwork} open={music} onClose={() => setMusic(false)} /> : null}
     </header>
   );
 }
