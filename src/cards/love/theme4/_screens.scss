@@ -1,0 +1,743 @@
+@use "./base" as *;
+
+/* ================= Trang chính ================= */
+.t4-main {
+  &__hero {
+    @include at(0, 0, 402, 542);
+  }
+  &__shade {
+    @include shade(551, rgba(6, 24, 23, 0.533) 0%, rgba(11, 22, 12, 0) 20%, rgba(9, 38, 41, 0) 60%, rgba(9, 38, 41, 0.596) 80%, $ink 100%);
+  }
+
+  &__brand {
+    @include at(23, 30);
+    display: flex;
+    align-items: center;
+    gap: u(10);
+    @include kicker(10.5, 14, 2);
+    color: $cream;
+  }
+
+  &__music {
+    @include at(290, 24, 89, 39);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: u(8);
+    padding-left: u(13);
+    border-radius: u(30);
+    background: rgba(13, 28, 36, 0.31);
+    border: u(1) solid rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    @include type($sans, 600, 13, 17, -0.3);
+
+    // đang phát: sóng âm nhún nhẹ
+    &[data-on="true"] img {
+      animation: t4-bounce 0.9s ease-in-out infinite alternate;
+    }
+  }
+
+  &__frame {
+    @include at(0, 80, 402, 305);
+    z-index: 1;
+  }
+
+  &__date {
+    @include center-line(404);
+    @include kicker(11, 15, 3);
+    i {
+      margin: 0 u(14);
+    }
+  }
+  &__names {
+    @include center-line(433);
+    @include type($display, 500, 65, 85);
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    // tên dài: chữ nhỏ dần cho vừa một dòng (≈ 0,5em mỗi ký tự, rộng tối đa ~370)
+    font-size: min(#{u(65)}, calc(var(--u) * 740 / var(--len, 9)));
+  }
+  &__rule {
+    @include center-line(531);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: u(9);
+    span {
+      width: u(73);
+      height: u(1);
+      background: rgba($gold, 0.6);
+    }
+  }
+  &__days {
+    @include center-line(578);
+    margin: 0 auto;
+    width: max-content;
+    @include type($serif, 500, 18, 24, 0.3);
+    color: $gold;
+
+    img {
+      position: absolute;
+      right: u(-34);
+      top: u(5);
+    }
+  }
+
+  &__roll {
+    @include at(23, 651, 356, 76);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    text-align: left;
+    padding: u(9);
+    border-radius: u(15);
+    background: $card;
+    border: u(1) solid $card-line;
+  }
+  &__thumb {
+    flex: none;
+    width: u(65);
+    height: u(58);
+    border-radius: u(9);
+  }
+  &__roll-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: u(5);
+    padding-left: u(15);
+    b {
+      @include type($serif, 600, 17, 23, -0.4);
+      color: $cream;
+    }
+    small {
+      @include type($sans, 400, 12, 16, -0.3);
+      color: #b7cfca;
+    }
+  }
+  &__roll-go {
+    flex: none;
+    margin-right: u(1);
+    border-radius: 50%;
+    background: $gold;
+  }
+
+  &__nav {
+    @include at(23, 759, 356, 82);
+    display: grid;
+    grid-template-columns: repeat(var(--n, 3), 1fr);
+    &[data-count="2"] {
+      --n: 2;
+    }
+
+    button {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: u(4);
+      gap: u(13);
+      @include type($sans, 500, 13.5, 18, -0.2);
+      color: $cream;
+
+      & + button::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: u(12);
+        width: u(1);
+        height: u(38);
+        background: $divider;
+      }
+    }
+  }
+}
+
+@keyframes t4-bounce {
+  to {
+    transform: scaleY(0.6);
+  }
+}
+
+/* ================= Bìa album ================= */
+.t4-cover {
+  &__bg {
+    @include at(0, 0, 402, 874);
+  }
+  &__shade {
+    @include shade(874, rgba(9, 38, 41, 0.467) 0%, rgba(9, 38, 41, 0.224) 50%, rgba(9, 38, 41, 0.933) 100%);
+  }
+  &__swipe {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: u(742);
+    touch-action: pan-x;
+  }
+  &__film {
+    &.is-a {
+      @include at(-124.8, 185.1, 620, 246, -12);
+    }
+    &.is-b {
+      @include at(-107.4, 436.9, 600, 230, -12);
+    }
+  }
+  &__film-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  &__shot {
+    position: absolute;
+    top: u(17);
+    .is-a > & {
+      width: u(199);
+      height: u(212);
+    }
+    .is-b > & {
+      width: u(192.3);
+      height: u(196);
+    }
+    .is-a > &.is-0 {
+      left: u(4);
+    }
+    .is-a > &.is-1 {
+      left: u(208);
+    }
+    .is-a > &.is-2 {
+      left: u(412);
+    }
+    .is-b > &.is-0 {
+      left: u(4);
+    }
+    .is-b > &.is-1 {
+      left: u(201.3);
+    }
+    .is-b > &.is-2 {
+      left: u(398.7);
+    }
+  }
+
+  &__kicker {
+    @include center-line(648);
+    @include kicker(11, 15, 1.8);
+    color: $gold;
+    b {
+      margin-left: u(14);
+    }
+    i {
+      margin: 0 u(22);
+    }
+  }
+  &__title {
+    @include center-line(665);
+    @include type($display, 500, 52, 68, -1.1);
+  }
+  &__hint {
+    @include at(189, 743);
+    animation: t4-nudge 1.6s ease-in-out infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  &__open {
+    @include at(82, 777, 238, 58);
+    font-size: u(16);
+  }
+}
+
+@keyframes t4-nudge {
+  50% {
+    transform: translateY(u(-5));
+  }
+}
+
+/* ================= Dấu mốc ================= */
+.t4-story {
+  height: auto;
+  min-height: max(100svh, #{u(874)});
+  padding: u(464) u(20) u(40);
+
+  &__bg {
+    @include at(0, 0, 402, 390);
+  }
+  &__shade {
+    @include shade(392, rgba(9, 38, 41, 0.667) 0%, rgba(9, 38, 41, 0) 33%, rgba(9, 38, 41, 0.259) 67%, $ink 100%);
+  }
+  &__count .t4-kicker {
+    @include center-line(263);
+  }
+  &__days {
+    @include center-line(282);
+    @include type($display, 500, 78, 101, -1.1);
+    color: $gold;
+  }
+  &__unit {
+    @include center-line(398);
+    @include type($serif, 500, 21, 28, -0.1);
+  }
+
+  &__list {
+    position: relative;
+    list-style: none;
+
+    li {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      min-height: u(78);
+      padding-left: u(47);
+      & + li {
+        margin-top: u(15);
+      }
+      > div {
+        flex: 1;
+        padding-top: u(10);
+      }
+      // đường nối giữa các dấu mốc
+      &:not(:last-child)::before {
+        content: "";
+        position: absolute;
+        left: u(19);
+        top: u(37.5);
+        height: calc(100% + #{u(15)});
+        width: u(1);
+        background: rgba($gold, 0.5);
+      }
+    }
+  }
+  &__dot {
+    position: absolute;
+    left: u(13);
+    top: u(31);
+    width: u(13);
+    height: u(13);
+    border-radius: 50%;
+    background: $ink;
+    box-shadow: 0 0 0 u(2) $gold;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: u(4);
+      border-radius: 50%;
+      background: $gold;
+    }
+  }
+  &__date {
+    @include type($sans, 700, 11, 15, 1.4);
+    color: $gold;
+  }
+  &__title {
+    margin-top: u(10);
+    @include type($sans, 500, 15.3, 21, -0.4);
+  }
+  &__photo {
+    flex: none;
+    width: u(72);
+    height: u(72);
+    margin-left: u(12);
+    margin-right: u(3);
+    border-radius: u(10);
+  }
+  &__cta {
+    position: relative;
+    width: u(336);
+    height: u(60);
+    margin: u(46) auto 0;
+  }
+}
+
+/* ================= Hộp thư (phong bì) ================= */
+.t4-mailbox {
+  &__bg {
+    @include at(0, 0, 402, 874);
+  }
+  &__shade {
+    @include shade(874, rgba(9, 38, 41, 0.651) 0%, rgba(9, 38, 41, 0.208) 33%, rgba(9, 38, 41, 0.659) 67%, $ink 100%);
+  }
+  &__title {
+    @include center-line(145);
+    @include type($display, 500, 43, 56, -1.1);
+    white-space: nowrap;
+    // tên dài: chữ nhỏ lại cho vừa một dòng
+    font-size: min(#{u(43)}, calc(var(--u) * 740 / var(--len, 10)));
+  }
+  &__meta {
+    @include center-line(219);
+    @include kicker(11, 15, 1.8);
+    color: $cream;
+    i {
+      margin: 0 u(16);
+    }
+  }
+  &__star {
+    &.is-a {
+      @include at(51, 303);
+      width: u(34) !important;
+      height: u(34) !important;
+    }
+    &.is-b {
+      @include at(312, 553);
+      width: u(44) !important;
+      height: u(44) !important;
+    }
+  }
+  &__envelope {
+    @include at(35, 368.3, 318, 212, -4);
+    border-radius: u(8);
+    background: #d3b285;
+    box-shadow: 0 u(18) u(32) rgba(32, 23, 11, 0.278);
+    transition:
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.6s;
+
+    > img {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+    }
+  }
+  &__seal {
+    position: absolute;
+    left: u(128);
+    top: u(86);
+    width: u(62);
+    height: u(62);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #a03d32;
+    box-shadow:
+      0 0 0 u(1) #cf8363,
+      inset 0 0 0 u(1) #cf8363,
+      0 u(4) u(8) rgba(44, 26, 24, 0.22);
+    animation: t4-pulse 2.4s ease-in-out infinite;
+    transition: transform 0.4s;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  &__hint {
+    @include center-line(631);
+    @include type($sans, 600, 15, 20, -0.3);
+  }
+  &__open {
+    @include at(95, 760, 212, 57);
+  }
+
+  // mở thư: phong bì thẳng lại, nhấc lên rồi mờ, con dấu bung ra
+  &[data-opening] &__envelope {
+    transform: rotate(0deg) translateY(u(-40)) scale(1.04);
+    opacity: 0;
+  }
+  &[data-opening] &__seal {
+    animation: none;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes t4-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* ================= Thư tay / Hồi âm ================= */
+.t4-letter {
+  height: auto;
+  min-height: max(100svh, #{u(874)});
+  padding: u(112) u(22) u(49);
+
+  &__bg {
+    @include at(0, 0, 402, 874);
+    position: fixed;
+    width: var(--w);
+    height: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  &__shade {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: var(--w);
+    transform: translateX(-50%);
+    background: rgba(9, 38, 41, 0.624);
+  }
+
+  &__paper {
+    position: relative;
+    min-height: u(585);
+    padding: u(34) u(28) u(22) u(25);
+    border-radius: u(4);
+    background: #fffaec;
+    box-shadow: 0 u(13) u(23) rgba(19, 37, 37, 0.2);
+    color: $ink;
+  }
+  &__tape {
+    @include at(120.7, -12.9, 110, 24, 3);
+    border-radius: u(1);
+    background: rgba(230, 196, 136, 0.8);
+  }
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  &__date {
+    padding-top: u(6);
+    @include type($sans, 700, 11, 15, 1.5);
+  }
+  &__hello {
+    margin-top: u(32);
+    @include type($script, 700, 37.4, 52);
+  }
+  &__body {
+    margin-top: u(34);
+    max-width: u(290);
+    overflow-wrap: anywhere;
+    p {
+      margin: 0;
+    }
+    p + p {
+      margin-top: u(29);
+    }
+    @include type($serif, 400, 15.3, 29, -0.3);
+    color: #3e3530;
+  }
+  &__foot {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: u(47);
+    min-height: u(160);
+  }
+  &__snap {
+    position: relative;
+    flex: none;
+    width: u(126);
+    height: u(153);
+    margin-left: u(-8);
+    padding: u(7) u(7) u(14);
+    background: #fff;
+    border-radius: u(1);
+    box-shadow: 0 u(5) u(14) rgba(87, 48, 31, 0.16);
+    transform: rotate(-7deg);
+    .t4-photo {
+      height: u(139);
+      border-radius: u(1);
+    }
+  }
+  &__snap-tape {
+    @include at(32.9, -6.9, 55, 24, 4);
+    border-radius: u(1);
+    background: rgba(237, 196, 134, 0.8);
+  }
+  &__sign {
+    position: relative;
+    margin: 0 u(16) u(26) 0;
+    @include type($script, 700, 42, 56);
+  }
+  &__heart {
+    position: absolute;
+    right: u(-10);
+    top: u(-38);
+    width: u(35);
+    height: u(30.1);
+    transform: rotate(15deg);
+  }
+  &__cta {
+    position: relative;
+    width: u(270);
+    height: u(60);
+    margin: u(68) auto 0;
+  }
+}
+
+/* ================= Nghe nhạc ================= */
+.t4-player {
+  &__bg {
+    @include at(0, 0, 402, 562);
+  }
+  &__shade {
+    @include shade(566, rgba(9, 38, 41, 0.859) 0%, rgba(9, 38, 41, 0.776) 33%, rgba(9, 38, 41, 0.714) 67%, $ink 100%);
+  }
+
+  &__disc {
+    @include at(40, 114, 322, 322);
+    border-radius: 50%;
+  }
+  &__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: u(1) solid rgba($gold, 0.6);
+  }
+  &__vinyl {
+    position: absolute;
+    left: u(9);
+    top: u(9);
+    width: u(304);
+    height: u(304);
+    border-radius: 50%;
+    animation: t4-spin 9s linear infinite;
+    animation-play-state: paused;
+
+    > img {
+      width: 100%;
+      height: 100%;
+    }
+    [data-on="true"] & {
+      animation-play-state: running;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  &__label {
+    position: absolute;
+    left: u(62.3);
+    top: u(62.3);
+    width: u(179.4) !important;
+    height: u(179.4) !important;
+    border-radius: 50%;
+    box-shadow: 0 0 0 u(1.6) $gold;
+  }
+  &__hole {
+    position: absolute;
+    left: u(144.4);
+    top: u(144.4);
+    width: u(15.2);
+    height: u(15.2);
+    border-radius: 50%;
+    background: #f7f4e8;
+  }
+  &__star {
+    &.is-a {
+      @include at(303, 121);
+      width: u(37) !important;
+      height: u(37) !important;
+    }
+    &.is-b {
+      @include at(48, 371);
+      width: u(20) !important;
+      height: u(20) !important;
+    }
+  }
+
+  &__title {
+    @include center-line(457);
+    padding: 0 u(20);
+    @include type($display, 500, 34, 44, -0.8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  &__sub {
+    @include center-line(514);
+    @include type($sans, 500, 14, 19, -0.2);
+    color: $muted;
+  }
+
+  &__wave {
+    @include at(30, 572, 342, 48);
+    cursor: pointer;
+    img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.25;
+    }
+    .is-done {
+      opacity: 1;
+      clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
+      transition: clip-path 0.25s linear;
+    }
+  }
+  &__time {
+    @include at(30, 630, 344);
+    display: flex;
+    justify-content: space-between;
+    @include type($sans, 600, 12, 16);
+    color: $muted;
+  }
+
+  &__controls {
+    display: contents;
+  }
+  &__skip {
+    position: absolute;
+    top: u(684);
+    width: u(55);
+    height: u(55);
+    border-radius: 50%;
+    background: $btn-dark;
+    &:first-child {
+      left: u(65);
+    }
+    &:last-child {
+      left: u(282);
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    img {
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
+  &__play {
+    @include at(162, 672, 78, 78);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: $gold;
+    img {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    &[data-loading] {
+      animation: t4-pulse 1s ease-in-out infinite;
+    }
+  }
+  &__pause {
+    display: flex;
+    gap: u(7);
+    &::before,
+    &::after {
+      content: "";
+      width: u(7);
+      height: u(24);
+      border-radius: u(2);
+      background: $ink;
+    }
+  }
+
+  &__track {
+    @include center-line(810);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: u(17);
+    @include kicker(11, 15, 1.3);
+    img {
+      margin-top: u(-5);
+    }
+    i {
+      margin: 0 u(14);
+    }
+  }
+}
+
+@keyframes t4-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

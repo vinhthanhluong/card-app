@@ -1,0 +1,10 @@
+/*
+ * Theme 4 "Mùa sóng" — build riêng: npm run css:card → public/cards/love/css/theme4.css
+ * Thiết kế Figma: khung điện thoại 402 × 874. Toạ độ / cỡ chữ ghi đúng px thiết kế, hàm u() đổi ra px thật
+ * theo --u (điện thoại: theo bề ngang; màn hình rộng: khung 402 thu vừa chiều cao cửa sổ).
+ * Hình cắt từ Figma: /cards/love/theme4/{icons,deco,img}.
+ */
+@use "./base" as *;
+@use "./common";
+@use "./screens";
+@use "./album";

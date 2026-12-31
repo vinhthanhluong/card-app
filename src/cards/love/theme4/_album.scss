@@ -1,0 +1,556 @@
+@use "./base" as *;
+
+/* ================= Album cuộn (sổ lưu niệm, cao 4040) ================= */
+
+$print-shadow: 0 u(6) u(13) rgba(32, 27, 20, 0.2);
+
+.t4-album {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+
+  &__bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: u(69);
+    background: $ink;
+    border-bottom: u(1) solid rgba($cream, 0.2);
+    .t4-round {
+      position: absolute;
+      top: u(12);
+      &:first-child {
+        left: u(15);
+      }
+      &:last-child {
+        left: u(342);
+      }
+    }
+    p {
+      @include center-line(27);
+      @include kicker(11, 15, 1.1);
+      i {
+        margin: 0 u(10);
+      }
+    }
+  }
+
+  &__page {
+    position: relative;
+    height: u(4040);
+    margin-top: u(-69);
+    overflow: hidden;
+    // vân giấy cả album
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url("/cards/love/theme4/img/paper.jpg") center top / 100% u(874) repeat-y;
+      opacity: 0.086;
+      pointer-events: none;
+      z-index: 5;
+    }
+    img[class^="x-"] {
+      position: absolute;
+      transform-origin: 0 0;
+    }
+  }
+  &__sand {
+    @include at(0, 858, 402, 924);
+    background: $sand;
+  }
+  &__sage {
+    @include at(0, 2530, 402, 699);
+    background: $sage;
+  }
+  .x-torn-1 {
+    @include at(-2, 821, 406, 38);
+  }
+  .x-torn-2 {
+    @include at(404, 1819, 406, 38, 180);
+  }
+  .x-torn-3 {
+    @include at(-2, 2493, 406, 38);
+  }
+  .x-torn-4 {
+    @include at(404, 3266, 406, 38, 180);
+  }
+
+  &__s {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    &.s1 {
+      top: u(77);
+      height: u(760);
+    }
+    &.s2 {
+      top: u(880);
+      height: u(911);
+    }
+    &.s3 {
+      top: u(1822);
+      height: u(676);
+    }
+    &.s4 {
+      top: u(2549);
+      height: u(648);
+    }
+    &.s5 {
+      top: u(3278);
+      height: u(465);
+    }
+    &.s6 {
+      top: u(3764);
+      height: u(276);
+    }
+    > * {
+      position: absolute;
+    }
+    i {
+      margin: 0 u(9);
+    }
+  }
+}
+
+/* ảnh in viền trắng */
+.t4-print {
+  background: #fff;
+  border-radius: u(1.5);
+  box-shadow: $print-shadow;
+  > .t4-photo {
+    position: absolute;
+    left: u(7);
+    top: u(7);
+    border-radius: u(1);
+  }
+  figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    @include type($hand, 700, 21, 28, -0.4);
+    color: $ink;
+  }
+  &__tape {
+    position: absolute;
+    transform-origin: 0 0;
+    opacity: 0.8;
+  }
+}
+
+/* dải phim */
+.t4-strip {
+  border-radius: u(2);
+  background: #121311;
+  box-shadow: 0 u(4) u(12) rgba(16, 16, 13, 0.21);
+  > .t4-photo {
+    position: absolute;
+    top: u(16);
+    border-radius: u(2);
+  }
+  &__holes {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* dấu bưu điện */
+.t4-stamp {
+  > img {
+    width: 100%;
+    height: 100%;
+  }
+  > span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    text-align: center;
+    @include type($sans, 800, 9.775, 13, 0.4);
+  }
+}
+
+/* ---------- 1 · Mùa sóng ---------- */
+.t4-album .s1 {
+  .x-kicker {
+    left: 0;
+    right: 0;
+    top: u(23);
+    text-align: center;
+    @include kicker(10, 13, 2.3);
+    color: $gold;
+  }
+  .x-title {
+    left: 0;
+    right: 0;
+    top: u(50);
+    text-align: center;
+    @include type($display, 500, 54, 70, -1.1);
+  }
+  .x-sub {
+    @include at(142.7, 127.6, null, null, -6);
+    white-space: nowrap;
+    @include type($script, 700, 25, 34, -0.3);
+    color: $gold;
+  }
+  .x-seagull {
+    @include at(-2.6, 39.2, 71, 71, -12);
+  }
+  .x-p1 {
+    @include at(21.8, 206.4, 258, 324, -6);
+    background: $cream;
+    > .t4-photo {
+      width: u(244);
+      height: u(280);
+    }
+    figcaption {
+      top: u(289);
+    }
+    .t4-print__tape {
+      @include at(58.5, -9, 116, 29, -2);
+    }
+  }
+  .x-p2 {
+    @include at(210.1, 385.1, 188, 233, 8);
+    background: $cream;
+    > .t4-photo {
+      width: u(174);
+      height: u(219);
+    }
+  }
+  .x-stamp1 {
+    @include at(297.8, 213.1, 85, 85, 12);
+    span {
+      top: u(45.5);
+      color: $gold;
+    }
+  }
+  .x-shell {
+    @include at(-2.2, 481, 94, 94, -22);
+  }
+  .x-heart1 {
+    @include at(298.9, 345.6, 41, 35.26, 14);
+  }
+  .x-star1 {
+    @include at(348, 341, 13, 13);
+  }
+  .x-starfish1 {
+    @include at(317.9, 558.3, 69, 69, 20);
+  }
+  .x-note {
+    @include at(28.8, 589.6, 140, null, -7);
+    @include type($script, 700, 28, 38, -0.3);
+  }
+  .x-arrow1 {
+    @include at(211, 681.8, 100, 64, 154);
+  }
+  .x-scroll {
+    left: 0;
+    right: 0;
+    top: u(710);
+    text-align: center;
+    @include kicker(10, 13, 2.2);
+    color: #a4c7c2;
+  }
+  .x-down {
+    @include at(190, 732, 22, 22);
+  }
+}
+
+/* ---------- 2 · Đường ra biển ---------- */
+.t4-album .s2 {
+  color: $ink;
+  .x-kicker {
+    @include at(25, 29);
+    @include kicker(11, 15, 1.9);
+    color: $brown;
+  }
+  .x-compass {
+    @include at(305.4, -7.6, 82, 82, 12);
+  }
+  .x-title {
+    @include at(24, 58, 300);
+    @include type($serif, 500, 30, 40, -1);
+  }
+  .x-p3 {
+    @include at(16.9, 151.7, 210, 239, -3);
+    > .t4-photo {
+      width: u(196);
+      height: u(195);
+    }
+    figcaption {
+      top: u(204);
+    }
+    .t4-print__tape {
+      @include at(-10.3, 36.8, 67, 16.75, -37);
+    }
+  }
+  .x-p4 {
+    @include at(231.1, 215, 156, 177, 8);
+    > .t4-photo {
+      width: u(142);
+      height: u(163);
+    }
+  }
+  .x-route {
+    @include at(21, 405, 245, 83);
+  }
+  .x-sailboat {
+    @include at(257.2, 385.6, 102, 102, -7);
+  }
+  .x-date {
+    @include at(84.2, 477.7, null, null, -7);
+    white-space: nowrap;
+    @include type($script, 700, 27, 36, -0.3);
+    color: $brown;
+  }
+  // ảnh bo tròn dạng viên thuốc, viền trắng 5 (giữa nét)
+  .x-pill1,
+  .x-pill2 {
+    border: u(5) solid #fff;
+    border-radius: u(81);
+  }
+  .x-pill1 {
+    @include at(29.5, 537.5, 164, 229);
+  }
+  .x-pill2 {
+    @include at(205.5, 574.5, 162, 227);
+  }
+  .x-star2 {
+    @include at(181, 650, 34, 34);
+  }
+  .x-lighthouse {
+    @include at(-0.4, 701.2, 83, 83, -8);
+  }
+  .x-caption {
+    left: 0;
+    right: 0;
+    top: u(839);
+    text-align: center;
+    @include type($serif, 500, 15, 20, -0.2);
+    color: $sea-text;
+  }
+}
+
+/* ---------- 3 · Những thước phim ---------- */
+.t4-album .s3 {
+  .x-starfish2 {
+    @include at(314, -1.4, 75, 75, 15);
+  }
+  .x-kicker {
+    left: 0;
+    right: 0;
+    top: u(46);
+    text-align: center;
+    @include kicker(11, 15, 1.8);
+    color: $gold;
+    i {
+      margin: 0 u(14);
+    }
+  }
+  .x-film1 {
+    @include at(-26, 148.2, 434, 190, -7);
+    > .t4-photo {
+      width: u(137.7);
+      height: u(158);
+      &:nth-child(1) {
+        left: u(5);
+      }
+      &:nth-child(2) {
+        left: u(147.7);
+      }
+      &:nth-child(3) {
+        left: u(290.3);
+      }
+    }
+  }
+  .x-film2 {
+    @include at(-13.2, 409.8, 453, 183, 6);
+    background: #101416;
+    > .t4-photo {
+      width: u(144);
+      height: u(151);
+      &:nth-child(1) {
+        left: u(5);
+      }
+      &:nth-child(2) {
+        left: u(154);
+      }
+      &:nth-child(3) {
+        left: u(303);
+      }
+    }
+  }
+  .x-camera {
+    @include at(5, 292.4, 108, 108, -12);
+  }
+  .x-note {
+    @include at(134.8, 353.4, null, null, -6);
+    white-space: nowrap;
+    @include type($script, 700, 23.1, 32, -0.3);
+  }
+  .x-heart2 {
+    @include at(311.8, 567.7, 62, 53.32, 18);
+  }
+}
+
+/* ---------- 4 · Bưu thiếp ---------- */
+.t4-album .s4 {
+  color: $ink;
+  .x-kicker {
+    @include at(27, 21);
+    @include kicker(11, 15, 1.5);
+    color: $brown;
+  }
+  .x-stamp2 {
+    @include at(294.4, -1.9, 80, 80, 17);
+    span {
+      top: u(42.8);
+      font-size: u(9.2);
+      line-height: u(12);
+      color: $brown;
+    }
+  }
+  .x-title {
+    @include at(25, 60, 300);
+    @include type($serif, 500, 30, 40, -1);
+  }
+  .x-postcard {
+    @include at(16.6, 156.5, 350, 224, -4);
+    border-radius: u(2);
+    background: #fffaea;
+    box-shadow: 0 u(6) u(15) rgba(31, 72, 70, 0.17);
+    > * {
+      position: absolute;
+    }
+    > .t4-photo {
+      left: u(9);
+      top: u(10);
+      width: u(150);
+      height: u(202);
+    }
+  }
+  .x-postcard-line {
+    left: u(174);
+    top: u(20);
+    width: u(1);
+    height: u(181);
+    background: #b9aa8f;
+  }
+  .x-postcard-hi {
+    @include at(190.1, 32.8, null, null, -4);
+    white-space: nowrap;
+    @include type($script, 700, 21, 28, -0.3);
+    color: $brown;
+  }
+  .x-postcard-text {
+    left: u(190);
+    top: u(78);
+    width: u(150);
+    max-height: u(66);
+    overflow: hidden;
+    p {
+      margin: 0;
+    }
+    @include type($serif, 500, 13, 22, -0.3);
+    color: $sea-text;
+  }
+  .x-postcard-sign {
+    right: u(40);
+    top: u(155);
+    white-space: nowrap;
+    @include type($script, 700, 23, 31, -0.3);
+    color: $brown;
+  }
+  .x-bottle {
+    @include at(44.7, 290.8, 108, 108, 20);
+  }
+  .x-p14 {
+    @include at(162.7, 373.8, 207, 232, 6);
+    > .t4-photo {
+      width: u(193);
+      height: u(188);
+    }
+    figcaption {
+      top: u(197);
+    }
+    .t4-print__tape {
+      @include at(51, -11, 100, 25);
+    }
+  }
+  .x-arrow2 {
+    @include at(39.7, 542.6, 100, 64, -54);
+  }
+  .x-heart3 {
+    @include at(95.3, 554.1, 39, 33.54, -21);
+  }
+}
+
+/* ---------- 5 · Đường về ---------- */
+.t4-album .s5 {
+  .x-kicker {
+    left: 0;
+    right: 0;
+    top: u(12);
+    text-align: center;
+    @include kicker(11, 15, 2.2);
+    color: $gold;
+  }
+  .x-sunset {
+    @include at(20, 71, 362, 252);
+    border-radius: u(2);
+  }
+  .x-p16 {
+    @include at(198.4, 243.9, 158, 192, -8);
+    background: $cream;
+    > .t4-photo {
+      width: u(144);
+      height: u(148);
+    }
+    figcaption {
+      top: u(157);
+    }
+  }
+  .x-seagull2 {
+    @include at(14.6, 282.9, 89, 89, -6);
+  }
+  .x-note {
+    @include at(27, 376.6, null, null, -4);
+    white-space: nowrap;
+    @include type($script, 700, 22.1, 34, -0.3);
+    color: $gold;
+  }
+}
+
+/* ---------- Kết album ---------- */
+.t4-album .s6 {
+  .x-title {
+    left: 0;
+    right: 0;
+    top: 0;
+    text-align: center;
+    @include type($display, 500, 33, 43, -1.1);
+  }
+  .x-text {
+    left: 0;
+    right: 0;
+    top: u(59);
+    text-align: center;
+    @include type($sans, 500, 14, 19, -0.2);
+    color: $muted;
+  }
+  .x-cta {
+    @include at(35, 116, 332, 56);
+  }
+  .x-home {
+    @include at(78, 191, 246, 45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: u(15);
+    @include type($sans, 600, 14, 19, -0.2);
+    color: $cream;
+  }
+}

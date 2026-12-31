@@ -1,0 +1,78 @@
+/* Theme 4 "Mùa sóng" — biến, hàm, thành phần chung */
+
+// Màu theo thiết kế Figma
+$ink: #092629;
+$deep: #04181a;
+$cream: #fffaee;
+$gold: #f5cf99;
+$muted: #b3c9c6;
+$card: #123438;
+$card-line: #426063;
+$btn-dark: #17383b;
+$divider: #46615d;
+$brown: #8c503a;
+$sand: #f4e7cf;
+$sage: #dde6d9;
+$sea-text: #1f4846;
+
+$sans: var(--t4-sans), "Be Vietnam Pro", sans-serif;
+$display: var(--t4-display), "Playfair Display", serif;
+$serif: var(--t4-serif), "Lora", serif;
+$script: var(--t4-script), "Dancing Script", cursive;
+$hand: var(--t4-hand), "Caveat", cursive;
+
+/** px thiết kế (khung 402px) → px thật: cả trang co giãn theo --u */
+@function u($v) {
+  @return calc(#{$v} * var(--u));
+}
+
+/** Đặt đúng toạ độ Figma: left/top của góc trên-trái, xoay quanh góc đó (như Figma) */
+@mixin at($x, $y, $w: null, $h: null, $rot: null) {
+  position: absolute;
+  left: u($x);
+  top: u($y);
+  @if $w {
+    width: u($w);
+  }
+  @if $h {
+    height: u($h);
+  }
+  @if $rot {
+    transform-origin: 0 0;
+    transform: rotate(#{$rot}deg);
+  }
+}
+
+@mixin type($family, $weight, $size, $lh, $ls: 0) {
+  font-family: $family;
+  font-weight: $weight;
+  font-size: u($size);
+  line-height: u($lh);
+  letter-spacing: u($ls);
+}
+
+/** Chữ nhỏ in hoa đậm (nhãn) */
+@mixin kicker($size: 11, $lh: 15, $ls: 1.5) {
+  @include type($sans, 700, $size, $lh, $ls);
+  text-transform: uppercase;
+}
+
+/** Khối chữ căn giữa cả bề ngang tại toạ độ y */
+@mixin center-line($y) {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: u($y);
+  text-align: center;
+}
+
+/** Lớp phủ gradient trên ảnh nền (từ trên xuống) */
+@mixin shade($h, $stops...) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: u($h);
+  background: linear-gradient(180deg, $stops);
+  pointer-events: none;
+}

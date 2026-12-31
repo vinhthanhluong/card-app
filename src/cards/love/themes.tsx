@@ -3,6 +3,7 @@ import type { LoveCard } from "./types";
 import Theme1 from "./theme1";
 import Theme2 from "./theme2";
 import Theme3 from "./theme3";
+import Theme4 from "./theme4";
 
 /**
  * Các theme của thiệp love (term của taxonomy love_theme trên WP → component).
@@ -20,6 +21,7 @@ export const LOVE_THEMES: Record<string, ComponentType<{ card: LoveCard }>> = {
   theme1: Theme1,
   theme2: Theme2,
   theme3: Theme3,
+  theme4: Theme4,
 };
 
 /** Theme dùng khi thiệp chưa chọn theme / theme không tồn tại */
