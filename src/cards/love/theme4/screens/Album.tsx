@@ -43,8 +43,9 @@ function useReveal() {
   return ref;
 }
 
-/** Ảnh có viền trắng kiểu ảnh in (khung + chú thích viết tay + băng dính) */
+/** Ảnh có viền trắng kiểu ảnh in (khung + chú thích viết tay + băng dính); không có ảnh thì ẩn cả khung */
 function Print({ name, photo, caption, tape }: { name: string; photo: Theme4Data["photos"][number]; caption?: string; tape?: string }) {
+  if (!photo) return null;
   return (
     <figure className={`t4-print x-${name}`}>
       <Photo photo={photo} />
@@ -54,9 +55,15 @@ function Print({ name, photo, caption, tape }: { name: string; photo: Theme4Data
   );
 }
 
-/** Dải phim nghiêng chạy vô tận: 1 chu kỳ = 6 ảnh, lặp 4 lần để luôn phủ kín bề ngang (hướng chạy: styles) */
+/**
+ * Dải phim nghiêng chạy vô tận: 1 chu kỳ = 6 ô, lặp 4 lần để luôn phủ kín bề ngang (hướng chạy: styles).
+ * Ít hơn 6 ảnh thì lặp lại chính các ảnh đó cho đủ 6 ô; không có ảnh nào thì ẩn dải phim.
+ */
 function Strip({ name, photos }: { name: string; photos: Theme4Data["photos"] }) {
-  const shots = Array.from({ length: 4 }, () => photos).flat();
+  const real = photos.filter(Boolean);
+  if (!real.length) return null;
+  const cycle = Array.from({ length: 6 }, (_, k) => real[k % real.length]);
+  const shots = Array.from({ length: 4 }, () => cycle).flat();
   return (
     <div className={`t4-strip x-${name}`}>
       <div className="t4-strip__track">
@@ -69,14 +76,15 @@ function Strip({ name, photos }: { name: string; photos: Theme4Data["photos"] })
 }
 
 /**
- * Album cuộn kiểu sổ lưu niệm: 5 phần, 16 khung ảnh (ảnh của cặp đôi xếp lần lượt vào các khung,
- * ít ảnh hơn thì lặp lại). Bố cục giữ đúng toạ độ thiết kế 402px, co giãn theo bề rộng màn hình.
+ * Album cuộn kiểu sổ lưu niệm: 5 phần, 16 khung ảnh (ảnh album xếp lần lượt vào các khung,
+ * khung nào không có ảnh thì ẩn). Bố cục giữ đúng toạ độ thiết kế 402px, co giãn theo bề rộng màn hình.
  */
 export default function Album({ data, photoAt }: { data: Theme4Data; photoAt: At }) {
   const { back, home, open } = useNav();
   const { her, him, since } = data;
-  const count = Math.min(data.album.length, ALBUM_SIZE) || ALBUM_SIZE;
+  const count = Math.min(data.album.filter(Boolean).length, ALBUM_SIZE);
   const page = useReveal();
+  const at = (i: number) => photoAt(i);
   const stamp = data.stamp || (since ? `${MONTHS[Number(since.m) - 1]} ${since.y.slice(2)}` : "");
 
   return (
@@ -147,8 +155,8 @@ export default function Album({ data, photoAt }: { data: Theme4Data; photoAt: At
           <Deco name="route" src={deco("route")} />
           <Deco name="sailboat" src={sticker("sailboat")} />
           <p className="x-date">{since ? `${Number(since.d)} tháng ${Number(since.m)}` : "17 tháng 6"}</p>
-          <Photo photo={photoAt(4)} className="x-pill1" />
-          <Photo photo={photoAt(5)} className="x-pill2" />
+          {at(4) ? <Photo photo={at(4)} className="x-pill1" /> : null}
+          {at(5) ? <Photo photo={at(5)} className="x-pill2" /> : null}
           <Deco name="star2" src={icon("star-brown")} />
           <Deco name="lighthouse" src={sticker("lighthouse")} />
           <p className="x-caption">Gió lùa qua tóc, cát len vào giày.</p>
@@ -178,11 +186,12 @@ export default function Album({ data, photoAt }: { data: Theme4Data; photoAt: At
           </div>
           <h3 className="x-title">Gửi ngày hôm ấy</h3>
           <div className="x-postcard">
-            <Photo photo={photoAt(12)} />
+            {at(12) ? <Photo photo={at(12)} /> : null}
             <span className="x-postcard-line" aria-hidden />
-            <p className="x-postcard-hi">{her} ơi,</p>
+            {/* cùng chiều với thư tay (ACF "Người viết thư"); chưa có thư: nam gửi nữ */}
+            <p className="x-postcard-hi">{data.letter?.to || her} ơi,</p>
             <div className="x-postcard-text" dangerouslySetInnerHTML={{ __html: data.postcard }} />
-            <p className="x-postcard-sign">{him}</p>
+            <p className="x-postcard-sign">{data.letter?.from || him}</p>
           </div>
           <Deco name="bottle" src={sticker("bottle")} />
           <Print name="p14" photo={photoAt(13)} caption="summer, again" tape="tape-3" />
@@ -193,7 +202,7 @@ export default function Album({ data, photoAt }: { data: Theme4Data; photoAt: At
         {/* 5 · Đường về */}
         <div className="t4-album__s s5">
           <p className="x-kicker">Khi mặt trời xuống</p>
-          <Photo photo={photoAt(14)} className="x-sunset" />
+          {at(14) ? <Photo photo={at(14)} className="x-sunset" /> : null}
           <Print name="p16" photo={photoAt(15)} caption="18:06" />
           <Deco name="seagull2" src={sticker("seagull")} />
           <p className="x-note">Đường về nhà</p>

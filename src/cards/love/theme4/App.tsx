@@ -48,7 +48,8 @@ function AlbumScreen({ data, photoAt }: { data: Theme4Data; photoAt: At }) {
 
   return (
     <div ref={wrap} className="t4-albumwrap" data-cover={cover || undefined}>
-      <Album data={data} photoAt={(i) => data.album[i] ?? photoAt(i)} />
+      {/* album chỉ dùng ảnh album (ACF love_theme4_album): khung nào thiếu ảnh thì ẩn, không lấy ảnh khác bù */}
+      <Album data={data} photoAt={(i) => data.album[i] ?? null} />
       {cover ? (
         <Cover
           data={data}

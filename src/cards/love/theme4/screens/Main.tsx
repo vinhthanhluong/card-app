@@ -11,7 +11,8 @@ export default function Main({ data, photoAt }: { data: Theme4Data; photoAt: (i:
   const music = useMusic();
   const days = useDays(data.since?.iso);
   const names = `${data.her} & ${data.him}`;
-  const count = Math.min(data.album.length, ALBUM_SIZE) || ALBUM_SIZE;
+  // số ảnh album thật; không có ảnh album thì ẩn lối vào album (ô cuộn phim + chạm ảnh lớn)
+  const count = Math.min(data.album.filter(Boolean).length, ALBUM_SIZE);
 
   return (
     <section className="t4-screen t4-main is-fit">
@@ -23,20 +24,14 @@ export default function Main({ data, photoAt }: { data: Theme4Data; photoAt: (i:
         <Icon name="waves" />
         <span>Nhật ký biển</span>
       </p>
-      {/* có nhạc: bật / tắt; chưa có nhạc (giai đoạn frontend): mở màn nhạc */}
-      <button
-        type="button"
-        className="t4-main__music t4-music"
-        data-on={music?.playing ?? false}
-        aria-pressed={music ? music.playing : undefined}
-        onClick={() => (!music ? open("player") : music.want ? music.pause() : music.play())}
-      >
+      {/* mở màn nhạc (muốn tắt nhạc thì bấm pause ở đó); đang phát thì sóng âm nhún nhẹ */}
+      <button type="button" className="t4-main__music t4-music" data-on={music?.playing ?? false} onClick={() => open("player")}>
         <Icon name="soundwave" />
         <span>Nhạc</span>
       </button>
 
       {/* chạm vào ảnh lớn cũng mở album */}
-      <button type="button" className="t4-main__frame" onClick={() => open("album")} aria-label="Mở album" />
+      {count ? <button type="button" className="t4-main__frame" onClick={() => open("album")} aria-label="Mở album" /> : null}
 
       <div className="t4-main__memory">
         {data.since ? (
@@ -70,16 +65,18 @@ export default function Main({ data, photoAt }: { data: Theme4Data; photoAt: (i:
         ) : null}
       </div>
 
-      <button type="button" className="t4-main__roll" onClick={() => open("album")}>
-        <Photo photo={photoAt(1)} className="t4-main__thumb" />
-        <span className="t4-main__roll-text">
-          <b>Cuộn phim mùa hạ</b>
-          <small>{count} khoảnh khắc</small>
-        </span>
-        <span className="t4-main__roll-go" aria-hidden>
-          <Icon name="arrow-up-right" />
-        </span>
-      </button>
+      {count ? (
+        <button type="button" className="t4-main__roll" onClick={() => open("album")}>
+          <Photo photo={photoAt(1)} className="t4-main__thumb" />
+          <span className="t4-main__roll-text">
+            <b>Cuộn phim mùa hạ</b>
+            <small>{count} khoảnh khắc</small>
+          </span>
+          <span className="t4-main__roll-go" aria-hidden>
+            <Icon name="arrow-up-right" />
+          </span>
+        </button>
+      ) : null}
 
       <nav className="t4-main__nav">
         <button type="button" onClick={() => open("story")}>

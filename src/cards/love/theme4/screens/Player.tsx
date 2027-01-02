@@ -13,7 +13,7 @@ function fmt(ms: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** Chưa có nhạc (giai đoạn frontend): giao diện như thiết kế, nút phát chỉ đổi trạng thái (đĩa quay) */
+/** Thiệp chưa có link nhạc (id_music): giữ giao diện, nút phát chỉ đổi trạng thái (đĩa quay) */
 function useDemoMusic(track: Track) {
   const [on, setOn] = useState(false);
   return {
@@ -38,8 +38,8 @@ export default function Player({ cover, track }: { cover: PhotoData; track: Trac
   const isDemo = !music;
   const { ready, want, playing, sound, duration, position, relative, error, play, pause, seek } = music ?? demo;
   const toggle = () => (want ? pause() : play());
-  const title = isDemo ? track.title : error ? "Không tải được bài hát" : ready ? sound?.title || track.title : "Đang tải bài hát…";
-  const pad = (n: number) => String(n).padStart(2, "0");
+  // tên bài nhập ở ACF (love_theme4_track.title) được ưu tiên; trống thì lấy tên bài trên SoundCloud
+  const title = isDemo ? track.title || "Chưa có bài hát" : error ? "Không tải được bài hát" : track.title || (ready ? sound?.title : "") || "Đang tải bài hát…";
 
   const onSeek = (e: MouseEvent<HTMLDivElement>) => {
     if (!ready || !duration) return;
@@ -92,7 +92,7 @@ export default function Player({ cover, track }: { cover: PhotoData; track: Trac
       </div>
       <p className="t4-player__time">
         <span>{fmt(position)}</span>
-        <span>{isDemo ? track.duration : fmt(duration)}</span>
+        <span>{fmt(duration)}</span>
       </p>
 
       <div className="t4-player__controls t4-music">
@@ -110,7 +110,8 @@ export default function Player({ cover, track }: { cover: PhotoData; track: Trac
       <p className="t4-player__track">
         <Icon name="soundwave-gold" />
         Bài nhạc<i>•</i>
-        {pad(track.index)} / {pad(track.total)}
+        {/* thiệp chỉ có một bài */}
+        01 / 01
       </p>
     </section>
   );

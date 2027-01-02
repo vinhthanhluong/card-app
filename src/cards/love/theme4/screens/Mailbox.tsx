@@ -10,6 +10,7 @@ export default function Mailbox({ data, photoAt }: { data: Theme4Data; photoAt: 
   const [opening, setOpening] = useState(false);
   const timer = useRef(0);
   const letter = data.letter;
+  const title = `Thư gửi ${letter?.to || data.her}`;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -29,8 +30,9 @@ export default function Mailbox({ data, photoAt }: { data: Theme4Data; photoAt: 
       <div className="t4-mailbox__shade" aria-hidden />
       <TopBar title="Hộp thư" />
 
-      <h2 className="t4-mailbox__title" style={{ "--len": `Thư gửi ${data.her}`.length } as CSSProperties}>
-        Thư gửi {data.her}
+      {/* người nhận theo "Người viết thư" ở ACF (nam viết cho nữ / nữ viết cho nam); chưa có thư thì gửi nữ */}
+      <h2 className="t4-mailbox__title" style={{ "--len": title.length } as CSSProperties}>
+        {title}
       </h2>
       {letter ? (
         <p className="t4-mailbox__meta">

@@ -1,15 +1,18 @@
 /**
- * Dữ liệu theme 4 ("Mùa sóng").
+ * Dữ liệu theme 4 ("Mùa sóng"): đọc ACF của thiệp → Theme4Data cho các màn hình.
  *
- * GIAI ĐOẠN FRONTEND: chưa đọc WP — toàn bộ nội dung + ảnh lấy đúng theo thiết kế Figma (DEMO bên dưới,
- * ảnh mẫu ở public/cards/love/theme4/demo). Khi layout được duyệt mới làm backend: chỉ cần thay
- * getTheme4Data() bằng hàm đọc ACF trả về cùng kiểu Theme4Data, các màn hình giữ nguyên.
+ * Field group "Love Theme4 – Mùa sóng" khai báo ở WP: theme-card/includes/acf_love_theme4.php (đổi tên field
+ * thì sửa cả hai bên). Chỉ dùng chung 3 field của nhóm "Love Card": love_date (Date Picker, d/m/Y),
+ * id_music (link SoundCloud), otp_number. Còn lại (kể cả tên hai người) là field riêng love_theme4_...
  */
+
+import { imgAlt, list, parseVnDate, type WpImage } from "@/cards/shared/acf";
+import type { LoveAcf, LoveCard } from "../types";
 
 export type Photo = { src: string; alt: string } | null;
 export type Milestone = { date: string; title: string; photo: Photo };
 export type Letter = { date: string; to: string; from: string; body: string; photo: Photo };
-export type Track = { title: string; sub: string; duration: string; index: number; total: number };
+export type Track = { title: string; sub: string };
 
 export type Theme4Data = {
   /** nữ / nam (thiết kế: "An & Khôi") */
@@ -19,86 +22,105 @@ export type Theme4Data = {
   since: { iso: string; d: string; m: string; y: string } | null;
   /** 6 ảnh chính, dùng ở trang chính / bìa / dấu mốc / thư / nhạc (thiết kế: Ảnh 1 → Ảnh 6) */
   photos: Photo[];
-  /** 16 khung ảnh album, theo thứ tự từ trên xuống */
+  /** 16 khung ảnh album, theo thứ tự từ trên xuống (thiếu thì lấy ảnh chính bù) */
   album: Photo[];
   milestones: Milestone[];
   letter: Letter | null;
   reply: Letter | null;
-  /** nơi của chuyến đi (đầu album) + chữ trên con tem */
+  /** nơi của chuyến đi (đầu album) + chữ trên con tem — trống thì màn album tự lấy theo ngày yêu */
   place: string;
   stamp: string;
-  /** ghi chú trên bưu thiếp trong album (HTML) */
+  /** ghi chú trên bưu thiếp trong album (HTML, xuống dòng = <br>) */
   postcard: string;
-  /** link nhạc (SoundCloud); trống = màn nhạc chỉ hiện giao diện theo `track` */
+  /** link nhạc (SoundCloud); trống = màn nhạc chỉ hiện giao diện */
   music: string;
+  /** tên bài trống = lấy tên bài trên SoundCloud */
   track: Track;
 };
 
 /** Album có 16 khung ảnh */
 export const ALBUM_SIZE = 16;
 
-const DIR = "/cards/love/theme4/demo";
-const img = (name: string, alt: string): Photo => ({ src: `${DIR}/${name}.jpg`, alt });
+/* ---------- ACF của theme 4 (xem acf_love_theme4.php) ---------- */
 
-const A1 = img("anh-1", "An và Khôi bên bờ biển lúc hoàng hôn");
-const A2 = img("anh-2", "Chạy theo con sóng");
-const A3 = img("anh-3", "Cứ nắm tay nhau");
-const A4 = img("anh-4", "Màu của tháng Sáu");
-const A5 = img("anh-5", "Cà phê cuối chiều");
-const A6 = img("anh-6", "Đường về nhà");
+type LetterAcf = { date?: string; body?: string; photo?: WpImage };
 
-const DEMO: Theme4Data = {
-  her: "An",
-  him: "Khôi",
-  since: { iso: "2023-06-17T00:00:00+07:00", d: "17", m: "06", y: "2023" },
-  photos: [A1, A2, A3, A4, A5, A6],
-  album: [
-    A1,
-    A2,
-    img("album-03", "Cung đường ven biển"),
-    img("album-04", "Thuyền thúng xanh"),
-    img("album-05", "Gió trên đồi cát"),
-    img("album-06", "Biển và hai đứa"),
-    img("album-07", "Dấu chân trên cát"),
-    A3,
-    img("album-09", "Quà từ biển"),
-    img("album-10", "Hai ly cà phê"),
-    A5,
-    img("album-12", "Phía bên kia ban công"),
-    A4,
-    img("album-14", "Chung một khung hình"),
-    img("album-15", "Khi mặt trời lặn"),
-    A6,
-  ],
-  milestones: [
-    { date: "17.06.2023", title: "Lần đầu đi ngắm biển", photo: A3 },
-    { date: "17.06.2024", title: "Một năm, hai chiếc vé tàu", photo: A5 },
-    // 2 mốc thêm (thiết kế có 3) để xem danh sách cuộn khi nhiều hơn 3 mốc
-    { date: "24.12.2024", title: "Giáng sinh đầu tiên xa nhà", photo: img("album-10", "Hai ly cà phê") },
-    { date: "14.02.2025", title: "Chuyến tàu đêm ra biển", photo: img("album-14", "Chung một khung hình") },
-    { date: "17.06.2026", title: "Lại về con đường cũ", photo: A6 },
-  ],
-  letter: {
-    date: "17.06.2026",
-    to: "An",
-    from: "Khôi",
-    body: "<p>Anh giữ lại tấm hình bị nhòe hôm ấy.<br>Vì mỗi lần nhìn, anh lại nghe tiếng em<br>cười khi sóng đánh ướt cả hai đứa.</p><p>Hè tới mình lại ra biển nhé. Anh sẽ<br>mang máy ảnh, còn em chọn đường đi.</p>",
-    photo: A1,
-  },
-  reply: {
-    date: "18.06.2026",
-    to: "Khôi",
-    from: "An",
-    body: "<p>Em chọn con đường qua đồi cát.<br>Nhớ dừng ở quán nước có cái võng<br>xanh, chỗ anh ngủ quên cả buổi trưa.</p><p>Lần này để em chụp anh. Em muốn có<br>một tấm hình anh đang cười thật to.</p>",
-    photo: A2,
-  },
-  place: "Ninh Thuận",
-  stamp: "JUN 26",
-  postcard: "Hè sau, mình lại đi<br>chuyến tàu sớm nhất<br>ra biển nhé.",
-  music: "",
-  track: { title: "Ngày đầy gió", sub: "Nhạc phim Mùa sóng", duration: "0:36", index: 1, total: 3 },
+type Theme4Acf = Pick<LoveAcf, "love_date" | "id_music" | "otp_number"> & {
+  love_theme4_her?: string;
+  love_theme4_him?: string;
+  love_theme4_photos?: WpImage[] | false;
+  love_theme4_track?: { title?: string; sub?: string } | null;
+  love_theme4_milestones?: { date?: string; title?: string; photo?: WpImage }[] | false;
+  love_theme4_album?: WpImage[] | false;
+  love_theme4_place?: string;
+  love_theme4_stamp?: string;
+  love_theme4_postcard?: string;
+  love_theme4_letter?: (LetterAcf & { author?: "male" | "female" }) | null;
+  love_theme4_reply?: (LetterAcf & { enable?: boolean }) | null;
 };
 
-export function getTheme4Data(): Theme4Data {
-  return DEMO;
+/** Ảnh ACF (mảng) → Photo. Dùng bản `large` (~1024px) nếu WP có, đủ nét trên điện thoại mà nhẹ hơn ảnh gốc */
+function toPhoto(image: WpImage, alt: string): Photo {
+  if (!image || typeof image !== "object") return null;
+  const sizes = (image as { sizes?: Record<string, unknown> }).sizes;
+  const large = typeof sizes?.large === "string" ? sizes.large : "";
+  const src = large || image.url;
+  return src ? { src, alt: imgAlt(image) || alt } : null;
+}
+
+const text = (value?: string | null) => (typeof value === "string" ? value.trim() : "");
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** love_date "d/m/Y" (vd 20/10/2010) → ISO giờ VN (đếm ngày ở trình duyệt) + ngày / tháng / năm hiển thị; sai định dạng → null */
+function toSince(value?: string): Theme4Data["since"] {
+  const date = parseVnDate(value);
+  if (!date) return null;
+  const d = pad(date.getDate());
+  const m = pad(date.getMonth() + 1);
+  const y = String(date.getFullYear());
+  return { iso: `${y}-${m}-${d}T00:00:00+07:00`, d, m, y };
+}
+
+/** Thư / hồi âm: không có nội dung thì coi như không có thư */
+function toLetter(acf: LetterAcf | null | undefined, to: string, from: string): Letter | null {
+  const body = text(acf?.body);
+  if (!acf || !body) return null;
+  return { date: text(acf.date), to, from, body, photo: toPhoto(acf.photo, `Ảnh ${from} gửi ${to}`) };
+}
+
+export function getTheme4Data(card: LoveCard): Theme4Data {
+  const acf = card.acf as Theme4Acf;
+  const her = text(acf.love_theme4_her) || "Em";
+  const him = text(acf.love_theme4_him) || "Anh";
+  const couple = `${her} và ${him}`;
+
+  const photos = list(acf.love_theme4_photos).map((p, i) => toPhoto(p, `${couple} — ảnh ${i + 1}`)).filter(Boolean);
+  const album = list(acf.love_theme4_album).slice(0, ALBUM_SIZE).map((p, i) => toPhoto(p, `Album ${couple} — ảnh ${i + 1}`));
+
+  const milestones = list(acf.love_theme4_milestones)
+    .map((m) => ({ date: text(m.date), title: text(m.title), photo: toPhoto(m.photo, text(m.title) || couple) }))
+    .filter((m) => m.title || m.date || m.photo);
+
+  // thư: nam viết cho nữ (mặc định) hoặc ngược lại; hồi âm là người còn lại
+  const letterAcf = acf.love_theme4_letter;
+  const [writer, reader] = letterAcf?.author === "female" ? [her, him] : [him, her];
+  const letter = toLetter(letterAcf, reader, writer);
+  const reply = letter && acf.love_theme4_reply?.enable ? toLetter(acf.love_theme4_reply, writer, reader) : null;
+
+  return {
+    her,
+    him,
+    since: toSince(acf.love_date),
+    photos,
+    album,
+    milestones,
+    letter,
+    reply,
+    place: text(acf.love_theme4_place),
+    stamp: text(acf.love_theme4_stamp),
+    postcard: text(acf.love_theme4_postcard),
+    music: text(acf.id_music),
+    track: { title: text(acf.love_theme4_track?.title), sub: text(acf.love_theme4_track?.sub) },
+  };
 }
